@@ -67,6 +67,9 @@ One line per entry so the folder can be skimmed without opening each platform fi
 | L-WINPY-005 | cmd-c-quote-stripping | `cmd /c` strips the outer quotes of the line; use `/s /c "<line>"` so a .bat path with spaces still runs. | observe |
 | L-WINPY-006 | powershell-single-element-array-unrolled | PowerShell unrolls a one-element array returned from a function; wrap with `@(...)` and test the one-item case. | observe |
 | L-WINPY-007 | tk-dialog-parent-destroyed | A Tk dialog parented to a secondary window dies when a refresh closes that window; parent dialogs to the main window. | observe |
+| L-WINPY-008 | mkstemp-hangs-on-refused-folder | `tempfile.mkstemp(dir=...)` retries about two thousand million times when the folder refuses new files on Windows; create temp files with one exclusive open that fails at once. | active |
+| L-WINPY-009 | tk-object-freed-in-other-thread | Tk objects of a closed window freed by the garbage collector in a worker thread abort a packaged app (`Tcl_AsyncDelete`); release them and `gc.collect()` in the Tk thread. | observe |
+| L-WINPY-010 | json-unencodable-string-blocks-save | `json.loads` accepts a lone surrogate that UTF-8 cannot write back; escape such strings on write so a hand-edited file can still be saved. | observe |
 
 ### _common.md — any project
 
@@ -75,5 +78,6 @@ One line per entry so the folder can be skimmed without opening each platform fi
 | L-COMMON-001 | partial-copy-no-rollback | Replacing several files as one set must restore already-replaced files on error and never drop an unrestored backup. | observe |
 | L-COMMON-002 | untracked-required-asset | Resource files the code or build needs are excluded by .gitignore; a fresh clone cannot run or build. | observe |
 | L-COMMON-003 | atomic-write-temp-names | Fixed `.tmp` names collide; random ones leak after a crash — use unique names and clean by exact pattern and age. | observe |
+| L-COMMON-004 | failure-path-tested-only-with-stubs | A "cannot write / read" requirement tested only by stubbing the failing call misses the real failure behaviour; keep one test or run step with a real failure. | observe |
 
 `android.md`, `aosp.md`, `unity.md`: no lessons recorded yet.

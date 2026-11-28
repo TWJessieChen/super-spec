@@ -91,3 +91,39 @@ detect: [**/*.py]
 - sensitive_paths: none
 - verify: none
 - evidence: 1 project(s) · first seen 2026-11 · recurring class ×3 · proved_red: no
+
+### L-WINPY-008 · mkstemp-hangs-on-refused-folder
+- status: active
+- updated: 2026-11-29
+- when: **/*.py with `tempfile.mkstemp`, `NamedTemporaryFile`, `TemporaryFile` used with `dir=` (a folder other than the system temp folder)
+- symptom: The program shows no window / never returns from a save when its data folder does not allow new files (access-control refusal, e.g. installed under a protected folder); no error, the process looks hung at full CPU.
+- root_cause: On Windows `tempfile._mkstemp_inner` treats a PermissionError in an existing folder as a name collision and tries the next random name, up to TMP_MAX (2147483647) times; `os.access(dir, W_OK)` only looks at the read-only attribute, so an ACL refusal is not recognised.
+- enforce: test — create temp files beside the destination with one helper: `os.open(O_CREAT|O_EXCL)`, retry only on FileExistsError (bounded), raise every other OSError at once; a source check forbids `tempfile.mkstemp(dir=...)` elsewhere; test on a folder made to refuse writes with `icacls <dir> /deny <user>:(OI)(CI)(WD,AD)`, each call bounded by a worker-thread timeout.
+- review_check: temp files created in an application or data folder do not use tempfile.mkstemp / NamedTemporaryFile with dir=; a refused folder makes the write fail at once, and a test proves it on a folder that really refuses writes.
+- sensitive_paths: none
+- verify: start the app once with its data folder set to refuse new files (icacls deny WD,AD); it must show its "cannot save" message and open, not hang.
+- evidence: 1 project(s) · first seen 2026-11 · run failure (app hung at start-up) · proved_red: yes
+
+### L-WINPY-009 · tk-object-freed-in-other-thread
+- status: observe
+- updated: 2026-11-29
+- when: **/*.py with `tk.Tk(`, `Toplevel`, `.destroy()`, `threading.Thread`, `gc.collect`
+- symptom: A packaged (PyInstaller) Tk app ends by itself shortly after a window or dialog was closed, exit code 0x80000003, with `Tcl_AsyncDelete: async handler deleted by the wrong thread` when a console is attached. From source and in unit tests it rarely shows.
+- root_cause: A closed window's Python objects (root, widgets, variables, images) stay alive in reference cycles, including the frames of a caught exception's traceback. The cyclic garbage collector later runs in whichever thread allocates next — often a worker thread — and frees the Tcl objects there; Tcl aborts the process.
+- enforce: test — a window helper drops every reference to its root and widgets when it closes (also on the error path, after clearing the traceback frames) and runs `gc.collect()` in the Tk thread before returning; a test asserts via weakref that no Tk object of the window survives the call, including when building it raises.
+- review_check: every short-lived Tk window releases its root, widgets, variables and images in the Tk thread before control returns to code that runs worker threads; no Tk object is kept in a closure, an exception or a module global after the window closed.
+- sensitive_paths: none
+- verify: with the packaged exe, close each dialog shown before or beside the main window and keep the app running for a minute with its worker threads active; it must stay alive and exit with 0.
+- evidence: 1 project(s) · first seen 2026-11 · build issue (exe aborted after a start-up notice) · proved_red: no
+
+### L-WINPY-010 · json-unencodable-string-blocks-save
+- status: observe
+- updated: 2026-11-29
+- when: **/*.py with `json.loads` / `json.load` of a user-editable file together with `json.dumps(..., ensure_ascii=False)` or `write_text(..., encoding="utf-8")`
+- symptom: After a hand edit of a JSON settings file, every later save by the program fails ("not saved" at each start), although the file loads and the program otherwise works.
+- root_cause: `json.loads` accepts an escaped lone surrogate such as "\ud800" as a str (in keys as well as values); writing it back with ensure_ascii=False and UTF-8 raises UnicodeEncodeError, so a writer that keeps the keys it does not own can never write the file again.
+- enforce: test — serialise through one helper that writes any character UTF-8 cannot encode as its \uXXXX escape and leaves the rest unescaped; treat such a key or value as unusable content when reading (never pass it to the GUI); test a lone surrogate at every position of a rich document: read, check, and each writer succeed and leave no temp file.
+- review_check: text read from a user-editable JSON file can always be written back: strings UTF-8 cannot encode are escaped on write and are not shown or used as they are.
+- sensitive_paths: none
+- verify: none
+- evidence: 1 project(s) · first seen 2026-11 · recurring class ×2 (found in review) · proved_red: no
