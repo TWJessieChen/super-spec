@@ -1,0 +1,55 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python <SKILL_DIR>/supervisor/supervisor.py note *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Agent|SendMessage|Edit|Write|NotebookEdit",
+        "hooks": [
+          { "type": "command", "command": "python \"<SKILL_DIR>/supervisor/supervisor.py\" hook", "timeout": 20 }
+        ]
+      },
+      {
+        "matcher": "Agent",
+        "hooks": [
+          { "type": "command", "command": "python \"<SKILL_DIR>/supervisor/layer2_run.py\"", "timeout": 180,
+            "statusMessage": "super-spec supervisor (layer 2, record only)" }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "if": "Bash(*supervisor.py* result *)",
+            "command": "python \"<SKILL_DIR>/supervisor/layer2_run.py\"", "timeout": 180,
+            "statusMessage": "super-spec supervisor (layer 2, record only)" }
+        ]
+      },
+      {
+        "matcher": "PowerShell",
+        "hooks": [
+          { "type": "command", "if": "PowerShell(*supervisor.py* result *)",
+            "command": "python \"<SKILL_DIR>/supervisor/layer2_run.py\"", "timeout": 180,
+            "statusMessage": "super-spec supervisor (layer 2, record only)" }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Agent",
+        "hooks": [
+          { "type": "command", "command": "python \"<SKILL_DIR>/supervisor/supervisor.py\" hook", "timeout": 20 }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "python \"<SKILL_DIR>/supervisor/supervisor.py\" hook", "timeout": 20 }
+        ]
+      }
+    ]
+  }
+}

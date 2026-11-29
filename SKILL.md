@@ -69,6 +69,7 @@ Enter only when the trigger fires; Read the file and execute it.
 | Phase 5 single-reviewer path, depth Deep, verdict not APPROVED | Read `flows/native-verify.md`. |
 | Phase 5 verdict = `NEEDS DESIGN UPDATE`, or the user picks "Revisit the design" at a round cap (Phase 4, Phase 5, or Phase 5 HARD-GATE C) | Read `flows/recover.md`. |
 | User says "abort" / "stop this change" | Read `flows/abort.md`. |
+| User asks to install or explain the dispatch supervisor, or a tool call is refused with `super-spec supervisor:` | Read `flows/supervisor.md` (optional hooks that check dispatch order, model and agent freshness; off unless the project installed them). |
 | User reports a bug that an archived change shipped and review missed ("record an escape") | Read `flows/escape.md`. |
 | Phase 6 §4b or the escape flow decides where a recurring class gets fixed | Read `flows/enforcement-ladder.md` (called from those two files). |
 | User says "maintain verify" / "audit the verify skill", or `/super-spec maintain-verify` | Read `flows/maintain-verify.md` (runs outside any change; skip the entry-phase steps). |
@@ -95,7 +96,7 @@ When a phase file tells you to write an artifact, Read the matching template fir
 These deliver the actual isolation between phases. Apply to every Phase-4 dispatch and to Phase 5.
 
 1. **Subagent dispatch always uses the Agent tool, never Skill.** Skill runs in the current context (no isolation); Agent spawns a fresh context. Skill is only for invoking other skills' interactive logic inside the orchestrator (e.g., `superpowers:brainstorming`, `superpowers:writing-plans`, `/code-review` inside the final-reviewer).
-2. **Build every subagent prompt from `prompts/*.md`.** Read at dispatch time, substitute variables, pass verbatim. No freehand. No extra context unless a `{...}` placeholder invites it. The shared `prompts/_isolation-preamble.md` is referenced by every per-role prompt — do not strip it.
+2. **Build every subagent prompt from `prompts/*.md`.** Read at dispatch time, substitute variables, pass verbatim. No freehand. No extra context unless a `{...}` placeholder invites it. The shared `prompts/_isolation-preamble.md` is referenced by every per-role prompt through `{PREAMBLE_PATH}` (fill in its absolute path) — do not strip it. The `## Global Constraints` block of `tasks.md` goes into `{GLOBAL_CONSTRAINTS}`, never into `{TASK_BODY}`.
 3. **Reviewers see git, not implementer narrative.** Implementer returns `Done: <commit_hash>`; reviewer prompts contain the hash and fetch the diff themselves. Two things may be added, both through template placeholders: the **same review's previous-round issue list** (so re-reviews check closure and look only at what changed) and **machine verification output** the orchestrator produced itself. Never paste implementer narrative into a reviewer prompt.
 4. **Per-task fresh subagent.** Never reuse a subagent across Tasks — fresh implementer + reviewer per dispatch.
 5. **Strip orchestrator context.** Brainstorming conversation, prior Task outputs, reviewer reports — none of these go into a subagent prompt unless the template has a placeholder for them.

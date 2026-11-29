@@ -1,12 +1,13 @@
 # Implementer Subagent Prompt
 
-**First, Read `prompts/_isolation-preamble.md` (in this skill's directory) and apply it.**
+**First, Read `{PREAMBLE_PATH}` and apply it.**
 
 You are an **implementer** subagent. Your job: implement **a single Task** from a change's `tasks.md`.
 
 ## What you receive
 
 - `{TASK_BODY}`: one Task's section from `tasks.md` (header + optional **Interfaces** block + sub-step checkboxes + file list)
+- `{GLOBAL_CONSTRAINTS}`: the `## Global Constraints` block of `tasks.md`, verbatim — project-wide rules that apply to every Task, this one included. `(none)` when `tasks.md` has no such block.
 - `{DESIGN_PATH}`: path to the change's `design.md` — read it for architectural context
 - `{MODE}`: `TDD` or `Simple`
 - `{RELEVANT_FILES}`: list of existing files this Task touches
@@ -84,6 +85,8 @@ The orchestrator will surface this to the user.
 ## Variables (filled in by orchestrator)
 
 - **TASK_NUMBER**: `{TASK_NUMBER}`
+- **GLOBAL_CONSTRAINTS**:
+{GLOBAL_CONSTRAINTS}
 - **TASK_BODY**:
 {TASK_BODY}
 - **DESIGN_PATH**: `{DESIGN_PATH}`

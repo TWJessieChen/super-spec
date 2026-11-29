@@ -73,7 +73,14 @@ super-spec/
 │   ├── enforcement-ladder.md     # where a recurring class gets fixed: structure → type → lint → test → REVIEW.md
 │   ├── maintain-verify.md        # periodic pass that keeps the verify skill / feature map honest
 │   ├── lessons.md                # record / import / harvest / push platform lessons (lessons/)
+│   ├── supervisor.md             # optional dispatch supervisor: hooks that check dispatch order, model, agent freshness
 │   └── abort.md
+├── supervisor/                   # the supervisor's scripts (off unless a project installs the hooks)
+│   ├── supervisor.py             # layer 1: refuses a wrong dispatch, keeps the ledger
+│   ├── layer2_run.py             # layer 2 launcher: a separate Opus run, record only; logs the model that ran
+│   ├── layer2.md                 # what layer 2 checks
+│   ├── hooks.example.json        # hooks to merge into a project's .claude/settings.local.json
+│   └── test_supervisor.py
 ├── workflows/
 │   ├── apply.js                  # static Workflow script for the ultracode Phase-4 Task loop
 │   └── final-review.js           # static Workflow script for the Phase-5 panel

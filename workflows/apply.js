@@ -55,7 +55,7 @@ if (!Array.isArray(tasks) || tasks.length === 0) return { error: 'args.tasks 為
 
 // ---- 工具函式 ----
 // 變數替換用 split/join（非 regex、非 template literal），模板內任何字元都安全
-const fill = (tpl, vars) => Object.entries(vars).reduce((s, [k, v]) => s.split('{' + k + '}').join(String(v)), tpl)
+const fill = (tpl, vars) => Object.entries({ PREAMBLE_PATH: 'the isolation preamble printed above this prompt', GLOBAL_CONSTRAINTS: (args.globalConstraints || '(none)'), ...vars }).reduce((s, [k, v]) => s.split('{' + k + '}').join(String(v)), tpl)
 const preamble = templates.isolationPreamble + '\n\n---\n\n'
 
 const skipSet = new Set(decisions.filter(d => d.action === 'skip').map(d => d.taskNumber))

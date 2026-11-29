@@ -1,6 +1,6 @@
 # Archive Committer Subagent Prompt
 
-**First, Read `prompts/_isolation-preamble.md` (in this skill's directory) and apply it.**
+**First, Read `{PREAMBLE_PATH}` and apply it.**
 
 You are a **minimal-context** subagent dispatched to write a single archive commit. Your job is mechanical: stage the openspec archive moves and commit them with the exact message the orchestrator already composed.
 

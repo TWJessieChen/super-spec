@@ -27,6 +27,7 @@
 | `templates.isolationPreamble` | Read `prompts/_isolation-preamble.md` | **逐字全文**，不改寫不摘要 |
 | `templates.implementer` | Read `prompts/implementer.md` | 逐字全文，`{PLACEHOLDER}` 原樣保留——變數替換由 script 內 split/join 執行，不在此處 |
 | `templates.taskReviewer` | Read `prompts/task-reviewer.md` | 同上 |
+| `globalConstraints` | Read `tasks.md` | `## Global Constraints` 區塊逐字全文（含標題行）；沒有這個區塊就給 `(none)`。script 會填進 `{GLOBAL_CONSTRAINTS}`；`{PREAMBLE_PATH}` 由 script 自行填入（前言全文已接在 prompt 前面） |
 | `tasks` | 解析 `tasks.md` | Task 標頭仍為 `- [ ]` 的每個 Task → `{number, title, body, relevantFiles}`；`body` 是該 Task 區段逐字全文（標頭 + Interfaces + sub-steps + Files），`relevantFiles` 取自 `**Files:**`。Phase 5 `CHANGES REQUESTED` 後追加的 `### Revision N - Task M:` 區塊同樣以 `- [ ]` 標頭出現——視為一般 Task 解析（number 用其在檔中的識別，如 `R1-T2`） |
 | `decisions` | 首次啟動 = `[]` | resume 時見第 5 節 |
 

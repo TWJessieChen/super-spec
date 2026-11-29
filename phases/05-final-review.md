@@ -104,6 +104,7 @@ Use the **Agent** tool. Read `prompts/final-reviewer.md` and substitute:
 - `{VERIFICATION}`: from section 2
 - `{REVIEW_DEPTH}`: from section 3
 - `{RULES_BASE}`: from section 1
+- `{PREAMBLE_PATH}`: the absolute path of this skill's `prompts/_isolation-preamble.md`
 
 **Model:** `sonnet` when depth is `Quick`; otherwise `opus`.
 
@@ -115,6 +116,8 @@ The reviewer returns one of:
 - `VERDICT: APPROVED` + summary + optional `## Closure`, `## Notes` (`[Minor]`), `## Pre-existing`
 - `VERDICT: CHANGES REQUESTED` + severity-tagged issues + suggested revision tasks
 - `VERDICT: NEEDS DESIGN UPDATE` + severity-tagged design issues + suggested resolutions
+
+When the dispatch supervisor is installed (`flows/supervisor.md`), register the verdict: `supervisor.py result <change> FINAL APPROVED | CHANGES_REQUESTED | NEEDS_DESIGN_UPDATE`.
 
 ### Severity rule (the reviewer applies this; orchestrator re-validates)
 

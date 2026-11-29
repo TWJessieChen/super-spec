@@ -17,6 +17,8 @@ Read `## Engine` from `openspec/changes/<name>/proposal.md`:
 
 ## Task loop
 
+**Dispatch supervisor (only when the project installed it — `flows/supervisor.md`):** register every dispatch result with `supervisor.py result <change> <task> <RESULT>` as soon as it is known; the next dispatch of that Task is refused until then. A refusal names what to do instead — do that; never use `override` on your own judgment.
+
 **`RULES_BASE` (compute once per Phase 4 entry, keep in the conversation):** the commit just before `openspec(<name>): planning` — `git rev-parse "$(git log --grep='openspec(<name>): planning' --format='%H' -n 1)~1"`. Every reviewer reads the project rules (`REVIEW.md`, `CLAUDE.md`) from this commit, never from the working tree, so no Task can weaken the rules that judge it (`SKILL.md` Context Isolation Rule 7).
 
 Loop over each Task in `tasks.md` that is not yet complete (`- [ ]` at the Task header level).
@@ -43,6 +45,8 @@ Read `prompts/implementer.md` (relative to this skill's directory) and substitut
 Variables:
 - `{TASK_NUMBER}`: Task index (e.g., 3)
 - `{TASK_BODY}`: This Task's section from tasks.md only (header + sub-steps)
+- `{GLOBAL_CONSTRAINTS}`: the `## Global Constraints` block of tasks.md, verbatim (its heading line included); `(none)` when tasks.md has no such block. This is the only text from outside the Task's own section that may go into the prompt.
+- `{PREAMBLE_PATH}`: the absolute path of this skill's `prompts/_isolation-preamble.md` (a subagent's working directory is the repository, so a relative path would not resolve)
 - `{DESIGN_PATH}`: `openspec/changes/<name>/design.md`
 - `{MODE}`: `TDD` or `Simple` — the **discipline** only. Strip any model qualifier from `proposal.md`'s `## Mode` line: both `TDD (Sonnet)` and `TDD (Opus)` map to `TDD` here.
 - `{RELEVANT_FILES}`: list of existing files this Task touches (extract from the Task body's `**Files:**` section)
@@ -96,6 +100,7 @@ Use the **Agent** tool. Read `prompts/task-reviewer.md` and substitute:
 - `{COMMIT_HASH}`: the hash from the implementer's response
 - `{DESIGN_PATH}`: `openspec/changes/<name>/design.md`
 - `{TASK_BODY}`: the same Task section
+- `{GLOBAL_CONSTRAINTS}`, `{PREAMBLE_PATH}`: the same values passed to the implementer
 - `{MODE}`: the same discipline flag passed to the implementer (`TDD` or `Simple`)
 - `{REVIEW_ROUND}`: `reviewRound + 1`
 - `{PREVIOUS_COMMIT}`: `lastReviewedCommit`, or `(none)` in round 1

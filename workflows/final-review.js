@@ -58,7 +58,7 @@ for (const [name, placeholders] of Object.entries(REQUIRED_PLACEHOLDERS)) {
 if (!templates.isolationPreamble) return { error: 'args.templates.isolationPreamble 缺失' }
 if (!rulesBase) return { error: 'args.rulesBase 缺失 — lens 必須從 baseline 讀規則（flows/ultracode-review.md 第 3 節）' }
 
-const fill = (tpl, vars) => Object.entries(vars).reduce((s, [k, v]) => s.split('{' + k + '}').join(String(v)), tpl)
+const fill = (tpl, vars) => Object.entries({ PREAMBLE_PATH: 'the isolation preamble printed above this prompt', GLOBAL_CONSTRAINTS: (args.globalConstraints || '(none)'), ...vars }).reduce((s, [k, v]) => s.split('{' + k + '}').join(String(v)), tpl)
 const preamble = templates.isolationPreamble + '\n\n---\n\n'
 
 const LENS_SCHEMA = {

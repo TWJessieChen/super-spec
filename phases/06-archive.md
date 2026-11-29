@@ -115,6 +115,7 @@ This moves `openspec/changes/<name>/` into `openspec/changes/archive/` and merge
 Use the **Agent** tool. Read `prompts/archive-committer.md` and substitute:
 - `{CHANGE_NAME}`: `<name>`
 - `{COMMIT_MESSAGE}`: the multi-line message from step 1b (pass verbatim, preserve newlines)
+- `{PREAMBLE_PATH}`: the absolute path of this skill's `prompts/_isolation-preamble.md`
 
 **Model:** `haiku`
 
@@ -171,7 +172,7 @@ If none qualify, skip. Otherwise list them with counts and ask (AskUserQuestion,
 For the selected classes, **Read `flows/enforcement-ladder.md` and execute it.** It picks the strongest level that works for each class (structure → type → lint whose error names the fix → test → `REVIEW.md` rule last), turns levels 1–4 into `[Enforce]` backlog items with a `prove_red_on` pointer, and only writes `REVIEW.md` checks for what needs judgment (or as an interim watch while a stronger check is pending). For a level-5 check it uses the procedure below:
 
 1. Draft one line in the trigger format: `- [<next free id>] when: <globs / keywords matching where this class occurred> → check: <what to look for> (source: class <name>, changes <names>) · enforced_by: reviewer`. Derive `when:` from the files the class was reported in.
-2. Dispatch one **sonnet** Agent subagent with `prompts/rule-skeptic.md` (`{RULE_LINE}` = the draft, `{RULE_EVIDENCE}` = the class name, the changes and the `file:line` of each occurrence). Dispatch all level-5 classes in one message, in parallel.
+2. Dispatch one **sonnet** Agent subagent with `prompts/rule-skeptic.md` (`{PREAMBLE_PATH}` = the absolute path of `prompts/_isolation-preamble.md`, `{RULE_LINE}` = the draft, `{RULE_EVIDENCE}` = the class name, the changes and the `file:line` of each occurrence). Dispatch all level-5 classes in one message, in parallel.
 3. `refuted: false` → add the line under **`## Observe`** (not `## Always check`): a new rule only reports non-blocking `observe:` hits until the user promotes it. `refuted: true` → do not add it; show the reasoning (and `better_trigger`) in one line.
 
 Create `REVIEW.md` from `templates/REVIEW-rules.md` if missing. Also list, in one line each, any `## Observe` entry that has `observe:` hits recorded in at least 2 archived `review*.md` (`git grep -h "observe:" -- 'openspec/changes/archive/*/review*.md'`) and ask whether to promote it to `## Always check`.
