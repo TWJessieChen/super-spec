@@ -19,7 +19,12 @@ Compute and keep in the conversation:
 - **`PREVIOUS_REVIEW_PATH`** = round 1: `(none)`; round ≥ 2: `openspec/changes/<name>/review-r<N-1>.md`.
 - **`FOCUS_RANGE`** = round 1: same as `COMMIT_RANGE`; round ≥ 2: `<prev_head>..HEAD`, where `<prev_head>` is the `**Reviewed HEAD:**` value in the previous review file (if that line is missing — a review written before this field existed — fall back to `COMMIT_RANGE`).
 - **`RULES_BASE`** = `<baseline_hash>` (the same commit). Reviewers load `REVIEW.md` / `CLAUDE.md` from it, and section 3 classifies depth from it — never from the working tree (`SKILL.md` Context Isolation Rule 7). Load the rules once now: `git show <RULES_BASE>:REVIEW.md`, falling back to `git show <RULES_BASE>:openspec/REVIEW.md`; neither → no project rules.
-- **`RULES_TOUCHED`** = whether `git diff --name-only <COMMIT_RANGE>` lists `REVIEW.md`, `openspec/REVIEW.md` or `CLAUDE.md`.
+- **`RULES_TOUCHED`** = whether the change edits a **rule file** — anything that decides how this or a later change is checked or looked after:
+  - `REVIEW.md` (root or `openspec/REVIEW.md`) and any `CLAUDE.md`
+  - anything under a `.claude/` directory: project skills (the verify skill the Run gate executes, steward rules), `settings.json`, hooks
+  - anything under `.github/`, any `CODEOWNERS`, and tracked git-hook folders (`.husky/`, `.githooks/`)
+
+  Test: `git diff --name-only <COMMIT_RANGE> | grep -E '(^|/)(REVIEW\.md|CLAUDE\.md|CODEOWNERS)$|(^|/)\.claude/|^\.github/|^\.husky/|^\.githooks/'` — any output → `RULES_TOUCHED` = yes; keep the matched paths as `RULE_FILES_TOUCHED` for the announcement in section 3 and the `Review rules` line of `review.md`. Why the list is this wide: reviewers read `REVIEW.md` / `CLAUDE.md` from `RULES_BASE`, but the Run gate has to execute the **working-tree** verify skill (a change may need to extend the feature map for its own scenarios), and CI, hooks and steward rules are likewise taken from the tree. For those files nothing stops a change from loosening its own check except a reviewer reading the edit — so every such change gets the strictest review.
 - **`CHECKS_TRIGGERED`** = the ids of the `## Always check` and `## Observe` entries in those rules whose `when:` matches this change: a glob matches a path in `git diff --name-only <COMMIT_RANGE>`, or a keyword appears in an added or removed line of `git diff <COMMIT_RANGE>` (use `git diff <COMMIT_RANGE> | grep -E '^[+-]' | grep -F -- '<keyword>'`). Entries without `when:` count as triggered. This is for the record only (it feeds `## Review stats`, so unused checks can be found later); reviewers do their own matching.
 - **`REVIEWED_HEAD`** = `git rev-parse HEAD` now. Phase 5 never commits code, so HEAD must still equal this when `review.md` is written; Phase 6 refuses to archive if it no longer does.
 
@@ -61,13 +66,13 @@ Read `## Review Depth` from `proposal.md` (absent → `auto`).
 
 - `Quick` / `Standard` / `Deep` → use it as-is (the user chose it), except for the `RULES_TOUCHED` override below.
 - `auto` → classify from the paths the change touches: `git diff --name-only <COMMIT_RANGE> -- . ':(exclude)openspec/'`, using the rules loaded from `RULES_BASE` in section 1 (not the working-tree `REVIEW.md` — the change could have edited it):
-  - `RULES_TOUCHED` → **Deep** (a change that edits the review rules gets the strictest review, whatever else it touches)
+  - `RULES_TOUCHED` → **Deep** (a change that edits a rule file — review rules, the verify skill, CI, hooks, steward rules — gets the strictest review, whatever else it touches)
   - any path matches a glob under `sensitive_paths` → **Deep**
   - every path is documentation or copy (`*.md`, `*.txt`, `*.rst`, `docs/**`, or a glob under `quick_paths`) → **Quick**
   - otherwise → **Standard**
 - An explicit `Quick` / `Standard` in `proposal.md` is still overridden to **Deep** when `RULES_TOUCHED` — the proposal is part of the change, so it cannot lower the depth of a change that edits the rules.
 
-Announce the result with its reason, e.g. `Review depth: Deep (matched sensitive path app/src/main/cpp/**)` or `Review depth: Deep (change modifies review rules)`. Depth is a property of what the change touches, not of its size or who wrote it.
+Announce the result with its reason, e.g. `Review depth: Deep (matched sensitive path app/src/main/cpp/**)` or `Review depth: Deep (change modifies rule files: .claude/skills/verify/SKILL.md)` — name the paths from `RULE_FILES_TOUCHED`. Depth is a property of what the change touches, not of its size or who wrote it.
 
 ## 4. Choose the reviewer path
 
@@ -136,7 +141,7 @@ If depth is **Deep** and the (re-validated) verdict is not `APPROVED`, Read `flo
 
 Path: `openspec/changes/<name>/review.md`
 
-Structure: see `templates/review.md`. Fill in the header fields (`Round`, `Reviewed range` = `COMMIT_RANGE`, `Focus range`, `Reviewed HEAD` = `REVIEWED_HEAD`, `Review depth`, `Review rules` = `RULES_BASE` + `RULES_TOUCHED`, `Verification`, `Run`), then `Verdict`, `Summary`, and the body sections from the reviewer output (or the panel / native-verify result).
+Structure: see `templates/review.md`. Fill in the header fields (`Round`, `Reviewed range` = `COMMIT_RANGE`, `Focus range`, `Reviewed HEAD` = `REVIEWED_HEAD`, `Review depth`, `Review rules` = `RULES_BASE` + `RULES_TOUCHED` (with the `RULE_FILES_TOUCHED` paths when yes), `Verification`, `Run`), then `Verdict`, `Summary`, and the body sections from the reviewer output (or the panel / native-verify result).
 
 Fill `## Review stats` from `tasks.md` (the `**Review rounds:** … · **Verification failures:** …` line under each Task, written in Phase 4):
 - Tasks: total Task headers (including revision tasks), and how many were skipped

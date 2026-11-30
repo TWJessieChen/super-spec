@@ -11,7 +11,7 @@ Single-entry workflow for a non-trivial change. End-to-end:
 brainstorm → propose → plan → apply (per-task subagent + verification gate + spec/quality review) → final review (rounds, depth by risk) → archive
 ```
 
-All artifacts live in `openspec/changes/<name>/`. Defaults: TDD mode is offered, no merge / no push / no PR.
+All artifacts live in `openspec/changes/<name>/`. Defaults: TDD mode is offered, no merge / no push / no PR (a PR is opened only by the optional ship flow, when the user asks for it after archive).
 
 ---
 
@@ -29,9 +29,10 @@ User runs `/super-spec [--ultra] [<name | short description>]`.
 
 - **`--ultra` flag** (optional, position-independent): pre-answers Phase 2's HARD-GATE B2 with the `ultracode` engine — the gate still shows the agent-model table for confirmation; it is never silently skipped. Strip the flag before interpreting the remaining argument as `<name | description>`.
 
-0. **Sub-commands** (they run outside any change, so steps 1–3 below do not apply; `lessons` and `maintain-verify` are therefore not usable as change names):
+0. **Sub-commands** (they run outside any change, so steps 1–3 below do not apply; `lessons`, `maintain-verify` and `ship` are therefore not usable as change names):
    - `/super-spec maintain-verify` → Read `flows/maintain-verify.md` and execute it.
    - `/super-spec lessons [record | import | harvest | push]` → Read `flows/lessons.md` and execute it.
+   - `/super-spec ship [<name>]` → Read `flows/ship.md` and execute it.
 1. **Read `flows/pre-flight.md` and execute it.** Halt on any failure.
 2. Then determine the **entry phase** based on argument:
    - **No argument** → ask: "What change do you want to work on? Describe what to build or fix." (entry phase = Phase 1 once they answer)
@@ -73,6 +74,7 @@ Enter only when the trigger fires; Read the file and execute it.
 | User reports a bug that an archived change shipped and review missed ("record an escape") | Read `flows/escape.md`. |
 | Phase 6 §4b or the escape flow decides where a recurring class gets fixed | Read `flows/enforcement-ladder.md` (called from those two files). |
 | User says "maintain verify" / "audit the verify skill", or `/super-spec maintain-verify` | Read `flows/maintain-verify.md` (runs outside any change; skip the entry-phase steps). |
+| After an archive, user says "ship" / "open a PR" / "steward the PR" / "ship status", or `/super-spec ship [<name>]` | Read `flows/ship.md` (optional; pushes and opens a PR only after HARD-GATE D, then hands the PR to `/steward`; never merges; runs outside any change — skip the entry-phase steps). |
 | User says "lessons …" / "record this as a platform lesson" / "import lessons", or `/super-spec lessons <record\|import\|harvest\|push>` | Read `flows/lessons.md` (runs outside any change; skip the entry-phase steps). |
 
 ## Template index
@@ -88,6 +90,7 @@ When a phase file tells you to write an artifact, Read the matching template fir
 | `## Revisions` block (Recover flow) | `templates/revision-block.md` |
 | `REVIEW.md` (project review rules; offered by pre-flight) | `templates/REVIEW-rules.md`, or `examples/REVIEW.android.md` |
 | `.claude/skills/verify/` (project verify skill for the Run gate; offered by pre-flight) | `examples/verify-skill.android/SKILL.md` |
+| `.claude/skills/steward/` (project rules for a PR watch; offered by `flows/ship.md` §2) | `examples/steward-skill.android/SKILL.md` |
 
 ---
 
@@ -101,7 +104,7 @@ These deliver the actual isolation between phases. Apply to every Phase-4 dispat
 4. **Per-task fresh subagent.** Never reuse a subagent across Tasks — fresh implementer + reviewer per dispatch.
 5. **Strip orchestrator context.** Brainstorming conversation, prior Task outputs, reviewer reports — none of these go into a subagent prompt unless the template has a placeholder for them.
 6. **Final-reviewer is also fresh.** Reads files from disk and runs git itself; receives no per-task summaries.
-7. **Rules come from the baseline.** A change cannot modify the checks that judge it. Every reviewer reads `REVIEW.md` / `CLAUDE.md` from `RULES_BASE` (the commit before `openspec(<name>): planning`) via `git show`, never from the working tree; Phase 5 classifies depth from the same snapshot, and a change that edits those files is reviewed at Deep depth. Rule edits made inside a change take effect from the next change.
+7. **Rules come from the baseline.** A change cannot modify the checks that judge it. Every reviewer reads `REVIEW.md` / `CLAUDE.md` from `RULES_BASE` (the commit before `openspec(<name>): planning`) via `git show`, never from the working tree; Phase 5 classifies depth from the same snapshot. A change that edits any **rule file** — those two, anything under `.claude/` (the verify skill, steward rules, settings, hooks), `.github/`, `CODEOWNERS`, or tracked git hooks — is reviewed at Deep depth, and a loosened rule without a stated reason is a blocking finding (`phases/05-final-review.md` §1). Edits to `REVIEW.md` / `CLAUDE.md` made inside a change take effect from the next change; the verify skill is the one rule file executed from the working tree, which is exactly why its edits are reviewed.
 
 ---
 

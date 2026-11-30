@@ -48,6 +48,10 @@ Recommended: a `REVIEW.md` at the repo root (or `openspec/REVIEW.md`) with the p
 
 Recommended: a project verify skill at `.claude/skills/verify/` that starts the app and drives its user-facing flows. Final review's Run gate uses it (`design.md` → `Run: skill:verify`). Pre-flight offers to create one from `examples/verify-skill.android/`.
 
+Optional: steward rules at `.claude/skills/steward/` — what a PR watch (`/steward`) may and may not fix. Only needed if you open pull requests through `/super-spec ship`; that flow offers to create them from `examples/steward-skill.android/`.
+
+Rule files — `REVIEW.md`, `CLAUDE.md`, anything under `.claude/` or `.github/`, `CODEOWNERS`, tracked git hooks — are protected: a change that edits one is always reviewed at Deep depth.
+
 ## Layout
 
 ```
@@ -74,6 +78,7 @@ super-spec/
 │   ├── maintain-verify.md        # periodic pass that keeps the verify skill / feature map honest
 │   ├── lessons.md                # record / import / harvest / push platform lessons (lessons/)
 │   ├── supervisor.md             # optional dispatch supervisor: hooks that check dispatch order, model, agent freshness
+│   ├── ship.md                   # optional, after archive, on request: push + open the PR, hand it to /steward; never merges
 │   └── abort.md
 ├── supervisor/                   # the supervisor's scripts (off unless a project installs the hooks)
 │   ├── supervisor.py             # layer 1: refuses a wrong dispatch, keeps the ledger
@@ -106,7 +111,9 @@ super-spec/
 │                                 #   not named REVIEW.md so it cannot collide with review.md on case-insensitive filesystems)
 ├── examples/
 │   ├── REVIEW.android.md         # Android / AOSP lifecycle checklist as a REVIEW.md (diff-triggered checks)
-│   └── verify-skill.android/     # example project verify skill: adb install → launch → drive → screenshot/logcat
+│   ├── verify-skill.android/     # example project verify skill: adb install → launch → drive → screenshot/logcat
+│   │   └── SKILL.md
+│   └── steward-skill.android/    # example steward rules for a PR watch: small fixes only, what never to edit, flaky jobs
 │       └── SKILL.md
 ├── lessons/                      # platform lessons that travel with super-spec (data; read only by flows/lessons.md + pre-flight §7)
 │   ├── README.md                 # what a lesson is, entry format, privacy rule
@@ -180,7 +187,7 @@ Ways to enable ultracode: the `--ultra` flag, answering the gate, or asking for 
 | 3. Plan | Invoke `superpowers:writing-plans`, write `tasks.md` with TDD or Simple sub-steps. One `openspec(<name>): planning` commit covers all planning artifacts. | orchestrator |
 | 4. Apply | Loop per Task: implementer → per-task verification command (machine gate) → task-reviewer (spec compliance + quality, severity-tagged, bug class; round ≥ 2 reviews only the interdiff). Each is a fresh subagent. TDD Tasks leave red-phase evidence as a separate `test(...)` commit. Review rounds are recorded in `tasks.md`. | implementer subagent |
 | 5. Final Review | Full verification command first, then Run (start the app, drive the spec scenarios). Depth (Quick / Standard / Deep) from the touched paths. Round 1: one Opus reviewer (or the ultracode panel) reviews the whole change, walks the spec-delta scenarios, runs `/code-review` and `/security-review` (report-only); Deep adds skeptic verification. Round 2: closure check + revision commits only. Round 3+: HARD-GATE C — no automatic reviewer, the user adjudicates the open list. Writes `review.md` with reviewed HEAD and review stats. | final-reviewer subagent |
-| 6. Archive | Only on explicit user instruction after `APPROVED`, and only if HEAD is still the reviewed HEAD. Pre-existing items go to `openspec/backlog.md`; `openspec archive` merges spec deltas into `openspec/specs/`; Haiku subagent commits (message includes `Testing:` / `Risk:`). Offers to add recurring finding classes to `REVIEW.md`. STOP — no merge / push / PR. | archive-committer subagent |
+| 6. Archive | Only on explicit user instruction after `APPROVED`, and only if HEAD is still the reviewed HEAD. Pre-existing items go to `openspec/backlog.md`; `openspec archive` merges spec deltas into `openspec/specs/`; Haiku subagent commits (message includes `Testing:` / `Risk:`). Offers to add recurring finding classes to `REVIEW.md`. STOP — no merge / push / PR (say "ship" afterwards for the optional PR hand-off, `flows/ship.md`). | archive-committer subagent |
 
 ## Recovery paths
 
@@ -200,6 +207,8 @@ Ways to enable ultracode: the `--ultra` flag, answering the gate, or asking for 
 | not `APPROVED` after an extra round-3+ review | stop and ask: revisit design / accept remaining issues with reasons / intervene |
 | final-reviewer = `NEEDS DESIGN UPDATE` | rename review files to `review-superseded-d<K>-r<N>.md` (round counter resets — next review is a full round 1), append `## Revisions` to design.md, update spec deltas, regenerate tasks.md, loop back to Phase 4 |
 | HEAD moved after `APPROVED` | Phase 6 asks: review the new commits / archive with an `Unreviewed:` line / stop |
+| a change edits a rule file (`REVIEW.md`, `CLAUDE.md`, `.claude/**`, `.github/**`, `CODEOWNERS`, git hooks) | reviewed at Deep depth whatever `proposal.md` says; a loosened rule, verify step, CI job or hook without a stated reason is `[Important] {class: review-rules-weakened}` |
+| archived change needs a PR | `flows/ship.md` on request: checks, HARD-GATE D, push + `gh pr create` from the archive message, then `/steward`; afterwards it lists the watch's commits as unreviewed |
 | a bug shipped that review missed | `flows/escape.md` records it as an eval case and offers REVIEW.md fixes |
 | User aborts | choose pause (keep everything) or discard (delete openspec artifacts; code commits left for user to revert manually) |
 
@@ -227,7 +236,20 @@ See `SKILL.md` for full details.
 
 | 優先 | 項目 | 為什麼還不改 | 什麼時候做 |
 |---|---|---|---|
-| P3-1 | 規則定期清理（找出從沒觸發、從沒抓到真 bug 的檢查，提議刪除） | 判斷依據是 archive 後的 `review.md` 裡的 `Checks triggered`、`Observe hits` 與 `## Skeptic ledger`。這些欄位這次才開始記錄，現在沒有任何資料，做了也無法判斷 | 累積約 10 份 archive 後的 `review.md`。預定做法：Phase 6 新增 §4c，彙整最近 10 份紀錄，列出從沒觸發、或觸發過但從未產生 Critical／Important 的條目，詢問後再刪除，不自動刪 |
+| P3-1 | 規則定期清理（找出從沒觸發、從沒抓到真 bug 的檢查，提議刪除） | 判斷依據是 archive 後的 `review.md` 裡的 `Checks triggered`、`Observe hits` 與 `## Skeptic ledger`。這些欄位這次才開始記錄，現在沒有任何資料，做了也無法判斷 | 累積約 10 份 archive 後的 `review.md`。預定做法：Phase 6 新增 §4c，彙整最近 10 份紀錄，列出從沒觸發、或觸發過但從未產生 Critical／Important 的條目，詢問後再刪除，不自動刪。判斷時套用下方「P3-1 的判斷框架」的四格比對表 |
+
+#### P3-1 的判斷框架（2026-11 補記，尚未實作）
+
+來源是 claude.dev〈The work after you open a PR〉裡 observe 模式的回顧方法：把「規則怎麼判」和「人實際怎麼做」放在一起比，先修漏判，再談放寬。對應到 super-spec：
+
+| 規則怎麼判 | 實際結果 | 處理 |
+|---|---|---|
+| Quick／Standard 就通過 | 沒有 escape、使用者沒有補充意見 | 保留 |
+| Quick／Standard 就通過 | 之後記錄了 escape，或使用者在 archive 前自己抓到問題 | 先處理這一格：把路徑加進 `sensitive_paths`，或走 `flows/enforcement-ladder.md` 補檢查 |
+| Deep，或某條 `Always check` 命中 | 每次都沒有產生 Critical／Important | 樣本夠了再考慮縮小 `sensitive_paths` 的 glob，或把該條檢查降回 `## Observe`／刪除 |
+| Deep，或某條 `Always check` 命中 | 抓到實質問題 | 保留 |
+
+順序固定：第二格（漏判）全部處理完，才看第三格（過嚴）。實作時機不變，仍是累積約 10 份 archive 後的 `review.md`。
 
 ### 這次也沒有採用的做法
 
@@ -295,3 +317,44 @@ P2（roadmap #06 propose critic、#09 brainstorm 擴散）沒有實作，只在�
 | 8 | Cost-fit 模型分配 + 每次啟動前確認 | 暫不建議 | 犧牲可預測性，互動變多 |
 | 9 | Brainstorm 多 agent 擴散 | 暫不建議 | 每個變更都付成本，需要 Workflow 工具 |
 | 10 | 只保留 ultracode、移除 native | 不建議 | 失去沒有 Workflow 工具時的退路 |
+
+
+## Ship upgrade (2026-11)
+
+依據 claude.dev〈The work after you open a PR〉（2026-11）做的改版。那篇文章談的是 PR 開出去之後的工作（CI 失敗、審查意見、與主線衝突），以及用 `/code-review`、`/ship`、`/steward` 把這些交給 agent。super-spec 原本停在 archive，這次補上「archive 之後」的選用銜接，並修掉一個規則檔保護的缺口。預設行為沒有變：不 merge、不 push、不開 PR。
+
+### 已改
+
+| 優先 | 項目 | 改了什麼 | 檔案 |
+|---|---|---|---|
+| P0 | 規則檔保護範圍擴大 | 原本只有 `REVIEW.md`、`openspec/REVIEW.md`、`CLAUDE.md` 算規則檔。但 Run gate 執行的是工作目錄裡的 verify skill，一個變更可以改掉驗證自己的步驟而不被升到 Deep。現在 `RULES_TOUCHED` 的範圍是：`REVIEW.md`、任何 `CLAUDE.md`、任何 `.claude/` 底下的檔案（verify skill、steward 規則、`settings.json`、hooks）、`.github/**`、`CODEOWNERS`、`.husky/`、`.githooks/`。命中一律 Deep（`proposal.md` 明寫 Quick／Standard 也會被覆寫），reviewer 把沒有說明理由的放寬標為 `[Important] {class: review-rules-weakened}`，包含刪掉 verify 步驟或健康檢查、CI job 改成可失敗、放寬 `settings.json` 權限、讓 steward 能做更多事。為了本次變更的情境新增 verify 步驟或 feature map 條目不算放寬。`review.md` 的 `Review rules` 欄改為列出被動到的路徑 | `phases/05-final-review.md`（§1、§3）、`prompts/_isolation-preamble.md`、`prompts/final-reviewer.md`、`prompts/task-reviewer.md`、`templates/review.md`、`SKILL.md`（Isolation Rule 7） |
+| P1-1 | archive 之後的選用銜接流程 | 新增 `flows/ship.md`，只在使用者 archive 後明講「ship」或執行 `/super-spec ship [<name>]` 時進入。步驟：檢查前置條件 → 確認 steward 規則 → HARD-GATE D（列出分支、要推的 commit、PR 標題與內文、所有警告、監看的風險說明，使用者確認後才動作）→ haiku 子代理 `git push` 與 `gh pr create`（標題與內文取自 archive commit）→ `/steward <pr>` 開始監看。再次進入時會先列出監看期間推上去的 commit，並標明這些沒有經過 super-spec 審查。`ship` 成為保留字，不能當變更名稱 | `flows/ship.md`、`SKILL.md`（Invocation、Flow index）、`phases/06-archive.md`（§5） |
+| P1-2 | steward 規則範本 | 新增 `examples/steward-skill.android/SKILL.md`：只做小修；要求不同行為、改公開 API、擴大範圍、動到 `openspec/specs/**` 描述的行為時停下來留言；同一個 check 推 3 次還失敗就回報試過什麼；不得編輯規則檔、簽章設定、版本號；不得弱化測試或關掉 lint；列名的 flaky CI job 可以重跑一次；Manifest、AIDL、ProGuard 衝突要逐項合併 | `examples/steward-skill.android/SKILL.md`、`SKILL.md`（Template index） |
+| P2 | `REVIEW.md` 要讓其他讀者也看得懂 | 範本與 Android 範例最上方新增明文的 `## How to read this file`：Important 的定義、`when:` 命中才套用、`## Observe` 命中最多算 Nit、`## Enforced elsewhere` 不回報、改規則檔時要檢查有沒有放寬。原本這些語意只寫在 super-spec 的 prompt 和 HTML 註解裡，雲端的 Code Review、PR Steward 或同事讀同一份檔案時看不到。範本的 `sensitive_paths` 不再預設列 `.github/workflows/**`（規則檔已經一律 Deep） | `templates/REVIEW-rules.md`、`examples/REVIEW.android.md` |
+
+已經在用 super-spec 的專案：把範本裡的 `## How to read this file` 整段貼到自己的 `REVIEW.md` 最上方即可，其餘不用動。
+
+### 為什麼用 `/steward`，不直接用 `/ship`
+
+| `/ship` 的行為 | 在 super-spec 之後會發生什麼 | `flows/ship.md` 的做法 |
+|---|---|---|
+| commit 待處理變更，效果等同 `git add -A` | pre-flight 允許未追蹤檔案存在，暫存檔會被一起 commit | 不用 `/ship` commit，直接推 archive commit；未追蹤檔案只列出、不處理 |
+| 開 PR 後跑一次 `/code-review` | final review 已經在 `Reviewed HEAD` 跑過，重複花費 | 自己開 PR，再用只監看、不審查的 `/steward` |
+| 監看會推修正 commit | 變更已 archive，這些 commit 沒人審，`design.md` 與 spec 也無法回填 | 用 steward 規則限制只能小修；再次進入流程時列出這些 commit |
+
+### 文章提到、流程裡已寫明的限制
+
+- 監看以你的身分在你的機器上執行，會把 base branch 合併進來並執行專案指令；能合併進 base branch 的人都能讓程式在你的機器上跑。只用在信任所有合併者的 repo。HARD-GATE D 會原文顯示這段。
+- session 關掉或機器休眠就停。Windows 上不會啟動監看，bypass-permissions 模式也不會。
+- repo 的 `.claude/settings.json` 若有針對 Bash 的 `PreToolUse`／`PermissionRequest` hook，監看無法執行。super-spec 的 supervisor 裝在 `.claude/settings.local.json` 且有一個 Bash matcher，**會不會擋住監看還沒實測**；流程把它列為警告，並寫了擋住時的處理方式。
+- 監看的 commit 與 push 不會跑 repo 的 git hooks，必要的檢查要放在 CI 與 branch rules。
+
+### 刻意未改
+
+| 項目 | 為什麼不改 |
+|---|---|
+| pre-flight 不詢問 steward 規則 | pre-flight 每個新變更都會跑。很多 repo（包含 super-spec 自己）直接推主線、從不開 PR，每次都問一遍沒有意義。改在 `flows/ship.md` §2 第一次要開 PR 時才問 |
+| Windows 上監看不啟動，不寫進 `lessons/` | `lessons/README.md` 規定每條 lesson 都要來自實際發生過的事。這一條目前只是文章的說法，所以寫在 `flows/ship.md` 的前置檢查；實際遇到後再用 `/super-spec lessons record` 記錄 |
+| `.claude/approvals.yml`、PR Steward（雲端）、自訂分類器 | 需要組織管理員與預算，政策用到 Claude 審查時連 observe 模式也會計費。屬於團隊層級設定，不是這個 skill 的工作 |
+| override（Claude 審查通過就降低人工門檻）、auto-merge | 與「archive 與 merge 都要人明講」的設計相反。`flows/ship.md` 明文禁止 merge 與開啟 auto-merge |
+| observe 模式的四格比對表 | 併入已延後的 P3-1，見「Verification upgrade」一節的「P3-1 的判斷框架」。現在沒有資料可比，只記錄做法 |

@@ -185,13 +185,14 @@ Commit the `REVIEW.md` and `openspec/backlog.md` edits separately by delegating 
 
 > **Todo:** mark `Phase 6 · Archive` `completed` — all items are now done.
 
-Do not merge. Do not push. Do not open a PR.
+Do not merge. Do not push. Do not open a PR. (`flows/ship.md` does the last two, and only when the user asks for it afterwards — never continue into it from here.)
 
 Output to user:
 ```
 Archive complete for <name>.
 Commit: <hash>
 Current branch: <branch>. No merge / push / PR performed (per design).
-The archive commit message is PR-ready — paste it into the PR body when you open one.
+The archive commit message is PR-ready — paste it into the PR body when you open one,
+or say "ship" to have the PR opened from it and looked after (flows/ship.md; asks before pushing).
 <if step 1c ran:> Backlog: <k> pre-existing / fix-later items added to openspec/backlog.md.
 ```

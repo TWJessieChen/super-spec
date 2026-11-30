@@ -6,7 +6,7 @@
 **Focus range:** <same as reviewed range in round 1; prev_head..REVIEWED_HEAD in round ≥ 2>
 **Reviewed HEAD:** <full hash of HEAD when the review ran — Phase 6 archives only if HEAD still equals this>
 **Review depth:** <Quick | Standard | Deep> (<auto: reason | set in proposal.md>)
-**Review rules:** <REVIEW.md @ <RULES_BASE short hash> | none at baseline> · change modifies review rules: <yes | no>
+**Review rules:** <REVIEW.md @ <RULES_BASE short hash> | none at baseline> · change modifies rule files: <no | yes: <paths — REVIEW.md, CLAUDE.md, .claude/**, .github/**, CODEOWNERS, git hooks>>
 **Verification:** <`<full command>` → exit 0 | none defined>
 **Run:** <`<run line>` → PASS (<k> scenarios) | could not run — <reason> | none — <reason>>
 **Verdict:** <APPROVED | CHANGES REQUESTED | NEEDS DESIGN UPDATE>

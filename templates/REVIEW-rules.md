@@ -16,6 +16,17 @@ Reviewers read this file from the commit BEFORE the change started, never from t
 editing it inside a change only takes effect from the next change, and the edit is itself reviewed.
 -->
 
+## How to read this file
+<!-- Keep this section as plain text. super-spec's own reviewers get these semantics from their prompts, but
+     this file may also be read by reviewers that never see those prompts (a cloud Code Review or PR Steward
+     reading the default branch, a teammate). Without it, a trial check under "Observe" looks like a hard rule.
+     Note: a local `/code-review` run does not read REVIEW.md at all — it reads CLAUDE.md. -->
+- **Important** means a finding that matches `## What failure looks like here`. Style and naming are a Nit at most.
+- Apply an `## Always check` entry only when its `when:` matches the diff: a glob matches a changed path, or a keyword appears in an added or removed line. An entry without `when:` applies to every change.
+- `## Observe` entries are trial checks. Report a hit as a Nit prefixed `observe:<id>`; it never blocks.
+- `## Enforced elsewhere` entries are already enforced by code. Do not report them.
+- A change that edits this file, `CLAUDE.md`, `.claude/**`, `.github/**`, `CODEOWNERS` or git hooks is changing the rules: check that nothing was loosened without a stated reason.
+
 ## What failure looks like here
 <!-- 3–6 bullets. Concrete, project-specific. Examples:
 - A resource acquired from the platform (handle, id, registration) is not released on every exit path.
@@ -55,7 +66,8 @@ editing it inside a change only takes effect from the next change, and the edit 
 <!-- Globs. A change touching any of these is reviewed at Deep depth regardless of size:
      full multi-lens panel (ultracode) or skeptic verification (native). -->
 sensitive_paths:
-- `.github/workflows/**`
+<!-- Rule files (REVIEW.md, CLAUDE.md, .claude/**, .github/**, CODEOWNERS, git hooks) are always Deep in super-spec;
+     they do not need to be listed here. List product paths. -->
 - 
 
 ## Quick paths
