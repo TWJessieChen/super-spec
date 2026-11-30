@@ -56,8 +56,29 @@ a number no longer lines up, the name wins.
    and enumerating. Reading a handful of specific files you already know the
    paths of does NOT need delegation — this is for open-ended searches.
 
+8. If a KNOWLEDGE GRAPH block follows these overrides, use the graph for the
+   "explore context" step before anything else: Read
+   `graphify-out/GRAPH_REPORT.md`, then ask it (`graphify query "<question>"`,
+   `graphify explain "<node>"`, `graphify path "<A>" "<B>"`) to find where
+   things are and what calls what. Dispatch Explore subagents (item 7) only for
+   what the graph does not answer, and name the files the graph pointed at in
+   their prompts. The graph is an index and may be older than the code: open
+   the actual source file before you rely on a fact in the design.
+
 All other steps (clarifying questions, propose approaches, present design,
 get user approval) run as normal.
+```
+
+## Knowledge graph — append to the Skill `args` when pre-flight step 8 set `GRAPH` = available
+
+Append this block after the override block, next to any other context block, before the user's description:
+
+```
+KNOWLEDGE GRAPH (graphify-out/, built at <short hash><; could not be refreshed — may be out of date>):
+
+- Read graphify-out/GRAPH_REPORT.md first; query the graph before sweeping the code.
+- It is an index: confirm in the actual source file before deciding anything.
+- Not covered by the graph, read directly: <files the project's CLAUDE.md lists | none listed>
 ```
 
 ## Engine mention during brainstorming

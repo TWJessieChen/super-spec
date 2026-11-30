@@ -50,6 +50,8 @@ Recommended: a project verify skill at `.claude/skills/verify/` that starts the 
 
 Optional: steward rules at `.claude/skills/steward/` — what a PR watch (`/steward`) may and may not fix. Only needed if you open pull requests through `/super-spec ship`; that flow offers to create them from `examples/steward-skill.android/`.
 
+Optional: a graphify knowledge graph at `graphify-out/`. When it exists, pre-flight refreshes its code part (`graphify update .`) and Phase 1 explores through it before sweeping the code; it is an index, so the real files are still opened before anything is decided, and it never goes into a subagent prompt (`flows/pre-flight.md` §8). super-spec never builds one and never commits it.
+
 Rule files — `REVIEW.md`, `CLAUDE.md`, anything under `.claude/` or `.github/`, `CODEOWNERS`, tracked git hooks — are protected: a change that edits one is always reviewed at Deep depth.
 
 ## Layout

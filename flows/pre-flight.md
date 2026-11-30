@@ -79,6 +79,29 @@ Only when this invocation starts a **new** change: run `flows/lessons.md` §1 (d
 
 Never halt on this check.
 
+## 8. Knowledge graph (soft)
+
+Optional, and only when `graphify-out/graph.json` exists at the repo root — a graphify knowledge graph of this codebase. No such file → skip silently; never offer to build one.
+
+1. **The graph stays out of git.** `git ls-files -- graphify-out | head -1` prints a path → the graph is tracked. graphify's git hooks rewrite it after every commit, so a tracked graph leaves the tree dirty and step 3 would refuse the next run. Say so in one line, do not refresh it (step 2), and use it as it is. Never stage or commit anything under `graphify-out/`.
+2. **Freshness.** Compare the graph's recorded commit with HEAD:
+   ```
+   python -c "import json;print(json.load(open('graphify-out/graph.json',encoding='utf-8')).get('built_at_commit',''))"
+   git rev-parse HEAD
+   ```
+   Different → run `graphify update .` from the repo root (code part only, no LLM, no cost). A run that reports no change is normal: a commit that only touched documents does not rewrite the graph, so the recorded commit stays at the last commit that changed code. The command is missing or fails → announce `Knowledge graph could not be refreshed (built at <short hash>) — treat what it says as possibly out of date.` and continue.
+3. Announce `Knowledge graph: graphify-out/ (built at <short hash>)` and keep `GRAPH` = available for Phase 1.
+
+How it is used — the same rules in every phase:
+
+- **Ask the graph before sweeping the code.** For a question about architecture or call relationships, Read `graphify-out/GRAPH_REPORT.md`, or use `graphify query "<question>"`, `graphify explain "<node>"`, `graphify path "<A>" "<B>"`, before any broad search.
+- **The graph is an index, not the source.** It can be older than the code. Open the actual source file before changing code, writing `design.md`, or stating a conclusion.
+- **Documents are not refreshed by `graphify update`.** If a `.md` the question depends on changed since the graph was built, read the file itself.
+- **What the graph leaves out is read directly.** Follow the project's `CLAUDE.md` for the files its graph does not cover.
+- **Orchestrator and Phase-1 exploration only.** Nothing from the graph goes into an implementer or reviewer prompt (`SKILL.md` Context Isolation Rule 5); reviewers judge the diff and the files on disk.
+
+Never halt on this check.
+
 ## Branch policy
 
 Do **NOT** check the current branch. Do **NOT** create a new branch. All commits go on the current branch.
