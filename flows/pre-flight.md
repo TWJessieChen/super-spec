@@ -102,6 +102,22 @@ How it is used — the same rules in every phase:
 
 Never halt on this check.
 
+## 9. codegraph (soft; new changes only)
+
+codegraph is an optional local code index for Claude Code (MCP server `codegraph`). super-spec ships an installer for it: `scripts/setup-codegraph.sh` (macOS / Linux / Git Bash) and `scripts/setup-codegraph.ps1` (Windows PowerShell), pinned to a reviewed version. A git clone cannot run anything by itself, so this check is where a new machine gets offered the install.
+
+Only when this invocation starts a **new** change:
+
+1. `codegraph --version` succeeds → skip silently.
+2. `~/.super-spec/codegraph-declined` exists → skip silently.
+3. Otherwise ask once (AskUserQuestion):
+   > "codegraph (local code index for Claude Code) is not installed on this machine. super-spec includes a pinned installer. Install it now?"
+   - **Install now** → tell the user in one block what it will do: `npm i -g @colbymchenry/codegraph@<pinned>`, turn its telemetry off, then wire it into Claude Code globally (edits `~/.claude.json`, `~/.claude/settings.json`, `~/.claude/CLAUDE.md`; auto-allows `mcp__codegraph__*` and turns on its UserPromptSubmit prompt hook — `codegraph uninstall` reverses all of it). Then run, from this skill's directory, `bash scripts/setup-codegraph.sh --yes` (Windows: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-codegraph.ps1 -Yes`). Do **not** pass `--init`: the project index is the user's call. Report the script's last lines; on a non-zero exit, show its message and continue. Tell the user to restart Claude Code for the MCP server to load.
+   - **Not now** → continue; ask again next time.
+   - **Never on this machine** → create the empty file `~/.super-spec/codegraph-declined` and continue.
+
+Never halt on this check, and never install without the user choosing **Install now** in this session. On a company computer, say once that its security policy decides whether such a tool may be installed.
+
 ## Branch policy
 
 Do **NOT** check the current branch. Do **NOT** create a new branch. All commits go on the current branch.

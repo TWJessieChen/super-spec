@@ -52,6 +52,8 @@ Optional: steward rules at `.claude/skills/steward/` — what a PR watch (`/stew
 
 Optional: a graphify knowledge graph at `graphify-out/`. When it exists, pre-flight refreshes its code part (`graphify update .`) and Phase 1 explores through it before sweeping the code; it is an index, so the real files are still opened before anything is decided, and it never goes into a subagent prompt (`flows/pre-flight.md` §8). super-spec never builds one and never commits it.
 
+Optional: codegraph, a local code index exposed to Claude Code as an MCP server. `scripts/setup-codegraph.sh` (macOS / Linux / Git Bash) and `scripts/setup-codegraph.ps1` (Windows) install a pinned, reviewed version with telemetry off and wire it into Claude Code; add `--init` / `-Init` to also index the current project (`--local-only`, kept out of git). A clone cannot run scripts by itself, so pre-flight offers this install on a new change when `codegraph` is missing (`flows/pre-flight.md` §9). Bump the pinned version in both scripts only after reviewing the upstream diff.
+
 Rule files — `REVIEW.md`, `CLAUDE.md`, anything under `.claude/` or `.github/`, `CODEOWNERS`, tracked git hooks — are protected: a change that edits one is always reviewed at Deep depth.
 
 ## Layout
@@ -88,6 +90,9 @@ super-spec/
 │   ├── layer2.md                 # what layer 2 checks
 │   ├── hooks.example.json        # hooks to merge into a project's .claude/settings.local.json
 │   └── test_supervisor.py
+├── scripts/
+│   ├── setup-codegraph.sh        # optional: install the pinned codegraph for Claude Code (macOS / Linux / Git Bash)
+│   └── setup-codegraph.ps1       # same, Windows PowerShell
 ├── workflows/
 │   ├── apply.js                  # static Workflow script for the ultracode Phase-4 Task loop
 │   └── final-review.js           # static Workflow script for the Phase-5 panel
