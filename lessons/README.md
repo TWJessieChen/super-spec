@@ -70,6 +70,8 @@ One line per entry so the folder can be skimmed without opening each platform fi
 | L-WINPY-008 | mkstemp-hangs-on-refused-folder | `tempfile.mkstemp(dir=...)` retries about two thousand million times when the folder refuses new files on Windows; create temp files with one exclusive open that fails at once. | active |
 | L-WINPY-009 | tk-object-freed-in-other-thread | Tk objects of a closed window freed by the garbage collector in a worker thread abort a packaged app (`Tcl_AsyncDelete`); release them and `gc.collect()` in the Tk thread. | observe |
 | L-WINPY-010 | json-unencodable-string-blocks-save | `json.loads` accepts a lone surrogate that UTF-8 cannot write back; escape such strings on write so a hand-edited file can still be saved. | observe |
+| L-WINPY-011 | reparse-point-treated-as-link | `FILE_ATTRIBUTE_REPARSE_POINT` alone also matches cloud placeholders and deduplicated files; check the reparse tag before treating a file as a link. | observe |
+| L-WINPY-012 | copy-item-flattens-symlinks | PowerShell 5.1 `Copy-Item -Recurse` turns symbolic links into plain copies; create the link after the copy in link scenarios. | observe |
 
 ### _common.md — any project
 
@@ -80,5 +82,6 @@ One line per entry so the folder can be skimmed without opening each platform fi
 | L-COMMON-003 | atomic-write-temp-names | Fixed `.tmp` names collide; random ones leak after a crash — use unique names and clean by exact pattern and age. | observe |
 | L-COMMON-004 | failure-path-tested-only-with-stubs | A "cannot write / read" requirement tested only by stubbing the failing call misses the real failure behaviour; keep one test or run step with a real failure. | observe |
 | L-COMMON-005 | stepwise-conflict-settling-misses-chains | A keep-or-revert rule written as a step-by-step procedure misses chained conflicts; define the result and test against a brute-force reference. | observe |
+| L-COMMON-006 | own-state-file-read-through-link | A program that refuses links when deleting still reads its own state file through a link; readers must refuse links and non-regular files too. | observe |
 
 `android.md`, `aosp.md`, `unity.md`: no lessons recorded yet.

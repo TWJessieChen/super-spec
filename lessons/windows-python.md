@@ -127,3 +127,27 @@ detect: [**/*.py]
 - sensitive_paths: none
 - verify: none
 - evidence: 1 project(s) · first seen 2026-11 · recurring class ×2 (found in review) · proved_red: no
+
+### L-WINPY-011 · reparse-point-treated-as-link
+- status: observe
+- updated: 2026-12-02
+- when: **/*.py with `st_file_attributes`, `FILE_ATTRIBUTE_REPARSE_POINT`, `0x400`, `islink`, `isjunction`
+- symptom: In a folder synced by a cloud client with on-demand files (or on a deduplicated volume), a tool that deletes or skips "links" deletes or ignores ordinary user files.
+- root_cause: FILE_ATTRIBUTE_REPARSE_POINT is set on every reparse point, not only on symbolic links and junctions; cloud placeholders and deduplicated files carry it too. `os.path.isjunction` exists only from Python 3.12, which tempts code into testing the bare attribute.
+- enforce: test — one helper decides "is a link": `os.path.islink`, or the reparse attribute together with `st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT` (or `os.path.isjunction` on 3.12+); a unit test gives it a stat result with the attribute set and another tag and expects False.
+- review_check: code that treats a file as a link on Windows checks the reparse tag (symbolic link or mount point), not the reparse-point attribute alone.
+- sensitive_paths: none
+- verify: run the clean-up or delete feature once on a folder inside a cloud-synced directory with on-demand files; no ordinary file may be removed or skipped as a link.
+- evidence: 1 project(s) · first seen 2026-12 · pre-existing bug found in final review (not yet seen in the field) · proved_red: no
+
+### L-WINPY-012 · copy-item-flattens-symlinks
+- status: observe
+- updated: 2026-12-02
+- when: **/*.ps1 with `Copy-Item` and `-Recurse` in test, simulation or packaging scripts
+- symptom: A scripted scenario "the folder holds a symbolic link" is never really exercised: in the copy of the sample folder the script works on, the link has become a plain file or folder with the target's content.
+- root_cause: Windows PowerShell 5.1 `Copy-Item` follows file and directory symbolic links and writes regular copies of their targets; it has no switch to keep links.
+- enforce: review — create the link in the working copy after the copy (`New-Item -ItemType SymbolicLink`, or `os.symlink` from Python) and assert it is a reparse point before the step under test; needs judgment per script.
+- review_check: a script that copies a sample folder with Copy-Item does not rely on links inside the sample; a link scenario creates the link after the copy and first checks that it is a link.
+- sensitive_paths: none
+- verify: none
+- evidence: 1 project(s) · first seen 2026-12 · build issue (a run script could not drive a link scenario; behaviour confirmed on PowerShell 5.1) · proved_red: no

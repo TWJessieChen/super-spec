@@ -67,3 +67,15 @@ detect: always
 - sensitive_paths: none
 - verify: none
 - evidence: 1 project(s) · first seen 2026-12 · recurring class ×2 (two final-review rounds) · proved_red: no
+
+### L-COMMON-006 · own-state-file-read-through-link
+- status: observe
+- updated: 2026-12-02
+- when: code that reads a program-owned state or record file from a user-writable folder and uses it to decide what to delete or keep (`read_bytes`, `open(`, `json.load` near `unlink`, `rmtree`, `remove`)
+- symptom: When the state file is a link, the program takes its keep-or-delete decisions from a file outside its folder, although its deleting code carefully refuses to follow links.
+- root_cause: Link handling was added to the code that deletes only; the reader opens the path with a call that follows links.
+- enforce: test — the reader gives "no data" for a link or a non-regular file (lstat first); test with a real link to a file outside the folder: the decision is the one made without that file, and the outside file keeps its bytes.
+- review_check: where a program refuses to follow links when deleting in a folder, its readers of state files in that folder also refuse links and non-regular files.
+- sensitive_paths: none
+- verify: none
+- evidence: 1 project(s) · first seen 2026-12 · found in final review, fixed in the next change · proved_red: no
