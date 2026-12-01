@@ -99,6 +99,12 @@ When the recover flow or a CHANGES REQUESTED round appends `### Revision N - Tas
 
 ---
 
+## Context checkpoint
+
+`flows/context-checkpoint.md` asks once, after Phase 3, whether to stop so the user can `/clear` and resume. The question is a user gate: `Phase 3 · Plan tasks` is already `completed` and nothing is `in_progress` while it waits. It does not touch the list: `Phase 3 · Plan tasks` is already `completed`, `Phase 4 · Apply tasks` `pending`. A resume after `/clear` re-syncs from disk through Initialization above, whether or not the list survived.
+
+---
+
 ## Abort
 
 - **pause** → leave the list untouched; its `in_progress` item records where you stopped, which matches the resume story.

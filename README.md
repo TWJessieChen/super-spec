@@ -11,7 +11,7 @@ All artifacts live in `openspec/changes/<name>/`. Defaults: TDD mode is offered,
 ## Trigger
 
 ```
-/super-spec [--ultra] [<name | short description>]
+/super-spec [--ultra] [--no-checkpoint] [<name | short description>]
 /super-spec lessons [record | import | harvest | push]
 /super-spec maintain-verify
 ```
@@ -20,6 +20,7 @@ All artifacts live in `openspec/changes/<name>/`. Defaults: TDD mode is offered,
 - New `<name>` → starts at brainstorm
 - Existing `<name>` → resumes from current state
 - `--ultra` → pre-answers the Phase-2 engine gate with `ultracode` (see "Execution engines" below)
+- `--no-checkpoint` → skip the Phase 3 → 4 context-checkpoint question in this invocation (for unattended runs; see "Context checkpoints" below)
 - `lessons …` → record / import / harvest / push platform lessons (`flows/lessons.md`, see "Platform lessons" below)
 - `maintain-verify` → refresh the project verify skill's feature map (`flows/maintain-verify.md`)
 
@@ -71,6 +72,7 @@ super-spec/
 ├── flows/                        # non-linear paths
 │   ├── pre-flight.md
 │   ├── resume-detection.md
+│   ├── context-checkpoint.md     # asks once after Phase 3 whether to /clear and resume with /super-spec <name>
 │   ├── phase4-sweep.md           # Phase-4 entry sweep (superpowers residue purge, both engines)
 │   ├── recover.md                # design revision loop (NEEDS DESIGN UPDATE, or "revisit design" at a round cap)
 │   ├── todo-tracking.md          # visualized progress list
@@ -365,3 +367,25 @@ P2（roadmap #06 propose critic、#09 brainstorm 擴散）沒有實作，只在�
 | `.claude/approvals.yml`、PR Steward（雲端）、自訂分類器 | 需要組織管理員與預算，政策用到 Claude 審查時連 observe 模式也會計費。屬於團隊層級設定，不是這個 skill 的工作 |
 | override（Claude 審查通過就降低人工門檻）、auto-merge | 與「archive 與 merge 都要人明講」的設計相反。`flows/ship.md` 明文禁止 merge 與開啟 auto-merge |
 | observe 模式的四格比對表 | 併入已延後的 P3-1，見「Verification upgrade」一節的「P3-1 的判斷框架」。現在沒有資料可比，只記錄做法 |
+
+## Context checkpoints (2026-12)
+
+Phase 1–3 是和使用者的對話，這些對話會在長時間、無人看管的 Phase 4 開始前就把 orchestrator 的 context 塞滿。原本只能自己判斷何時 `/clear`，清錯時間點會丟掉只存在對話裡的狀態。
+
+`openspec/changes/<name>/` 加上 git 本來就是完整的 handoff，`/super-spec <name>` 的 resume detection 就是 pickup。這次補上的是一個安全的停點，到了會主動問你：
+
+| 檢查點 | 接續位置 |
+|---|---|
+| Phase 3 的 planning commit 之後（唯一一個） | Phase 4 |
+
+到檢查點時先確認追蹤中的檔案沒有未提交的修改（否則 pre-flight §3 會擋住接續），然後用 AskUserQuestion 問：**先清空**（停下來，你執行 `/clear` 後再 `/super-spec <name>`，從 Phase 4 接續）或**直接繼續**（在目前的 context 進 Phase 4）。這時你一定在場（剛通過 Phase 1–3 的關卡），所以主動問比要你記得指令直覺。`/clear` 只能由使用者下，skill 不會也無法替你執行。不想被問就加 `--no-checkpoint`，或在對話裡說這次不要停；兩者都只對當次有效。
+
+Phase 4 與 Phase 5 不停：這兩段本來就是要全力跑完的部分，而且工作都已經在全新的 subagent（或 Workflow）裡執行。`flows/context-checkpoint.md` 也列出**不能** clear 的時間點：native Task 做到一半、ultracode Workflow 執行中或暫停中、Phase 1 HARD-GATE A 之前、Phase 2 的 `proposal.md` 寫好之前、Phase 5 進行中。
+
+### 刻意未改
+
+| 項目 | 為什麼不改 |
+|---|---|
+| 把整個 super-spec 包進 subagent 執行 | HARD-GATE A／B／B2／C、失敗上限、abort 都要用 AskUserQuestion 問使用者，subagent 不能問；而且 super-spec 在 Phase 4／5 自己就會派 subagent，subagent 裡不能再派 subagent，會破壞 Context Isolation Rules |
+| Phase 4 → 5、以及 native 每幾個 Task 的檢查點 | 會擋住夜間無人看管的執行：停在那裡等回覆，Phase 5 整晚不會開始。Phase 4／5 的工作都在 subagent 裡，主 context 增長有限 |
+| Phase 5 結束後的檢查點 | Phase 5 之後只剩 archive，而 archive 本來就要使用者明講才執行，使用者自己可以在那裡 `/clear` |
