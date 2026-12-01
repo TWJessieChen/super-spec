@@ -79,5 +79,6 @@ One line per entry so the folder can be skimmed without opening each platform fi
 | L-COMMON-002 | untracked-required-asset | Resource files the code or build needs are excluded by .gitignore; a fresh clone cannot run or build. | observe |
 | L-COMMON-003 | atomic-write-temp-names | Fixed `.tmp` names collide; random ones leak after a crash — use unique names and clean by exact pattern and age. | observe |
 | L-COMMON-004 | failure-path-tested-only-with-stubs | A "cannot write / read" requirement tested only by stubbing the failing call misses the real failure behaviour; keep one test or run step with a real failure. | observe |
+| L-COMMON-005 | stepwise-conflict-settling-misses-chains | A keep-or-revert rule written as a step-by-step procedure misses chained conflicts; define the result and test against a brute-force reference. | observe |
 
 `android.md`, `aosp.md`, `unity.md`: no lessons recorded yet.

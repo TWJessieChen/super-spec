@@ -55,3 +55,15 @@ detect: always
 - sensitive_paths: none
 - verify: add one run step per "cannot write / cannot read" scenario that uses a really refused folder or locked file.
 - evidence: 1 project(s) · first seen 2026-11 · run failure (hang found only by a real run in final review) · proved_red: no
+
+### L-COMMON-005 · stepwise-conflict-settling-misses-chains
+- status: observe
+- updated: 2026-12-01
+- when: code that decides which of several user overrides / entries to keep when they can clash with each other and with defaults (keywords `clash`, `conflict`, `fallback`, `revert`, `goes back`, `priority`)
+- symptom: With three or more entries that depend on each other, one entry is dropped although nothing in the final result conflicts with it, and the message names an entry that no longer holds the value.
+- root_cause: The rule was written as a procedure (go through the entries in order, revert the one that clashes, repeat). A revert changes what the others clash with, so every patched procedure left another chain that breaks it.
+- enforce: test — define the result first (of all conflict-free choices, the one preferred by a stated order), then compare the implementation with an independent brute-force enumeration on seeded random inputs dense enough to form chains; also assert that every dropped entry really conflicts with the result.
+- review_check: a rule that keeps some of several mutually constraining entries states the result it must produce, and a test compares it with a brute-force reference on generated inputs.
+- sensitive_paths: none
+- verify: none
+- evidence: 1 project(s) · first seen 2026-12 · recurring class ×2 (two final-review rounds) · proved_red: no
