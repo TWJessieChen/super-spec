@@ -25,9 +25,10 @@ This file is an **index only** — all phase, flow, and template content lives i
 
 ## Invocation
 
-User runs `/super-spec [--ultra] [<name | short description>]`.
+User runs `/super-spec [--ultra] [--no-checkpoint] [<name | short description>]`.
 
 - **`--ultra` flag** (optional, position-independent): pre-answers Phase 2's HARD-GATE B2 with the `ultracode` engine — the gate still shows the agent-model table for confirmation; it is never silently skipped. Strip the flag before interpreting the remaining argument as `<name | description>`.
+- **`--no-checkpoint` flag** (optional, position-independent): this invocation does not stop at context checkpoints (`flows/context-checkpoint.md`) — for unattended runs. Per invocation only; a later resume without it stops at checkpoints again. Strip it like `--ultra`.
 
 0. **Sub-commands** (they run outside any change, so steps 1–3 below do not apply; `lessons`, `maintain-verify` and `ship` are therefore not usable as change names):
    - `/super-spec maintain-verify` → Read `flows/maintain-verify.md` and execute it.
@@ -64,6 +65,7 @@ Enter only when the trigger fires; Read the file and execute it.
 | Every invocation start (mandatory) | Read `flows/pre-flight.md`. |
 | Entry phase determined — initialize/refresh the visualized todo list (mandatory) | Read `flows/todo-tracking.md`. |
 | Resuming an existing change | Read `flows/resume-detection.md`. |
+| Phase 3 done; Phase 4 done (both engines); native Phase 4 every 3 completed Tasks — called from those phase files | Read `flows/context-checkpoint.md` (stops so the user can `/clear` and resume with `/super-spec <name>`; skipped with `--no-checkpoint`). |
 | Phase 4 entry (once, both engines — before Engine routing) | Read `flows/phase4-sweep.md`. |
 | Phase 4 entry with `proposal.md` `## Engine: ultracode` (after the entry sweep) | Read `flows/ultracode-apply.md`. |
 | Phase 5 section 4 selects the panel (round 1, `## Engine: ultracode`, depth Deep — or Standard above the size threshold) | Read `flows/ultracode-review.md`. |

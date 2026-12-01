@@ -99,6 +99,12 @@ When the recover flow or a CHANGES REQUESTED round appends `### Revision N - Tas
 
 ---
 
+## Context checkpoint
+
+`flows/context-checkpoint.md` stops at a boundary so the user can `/clear` and resume. It does not touch the list: the finished item is already `completed`, the next one `pending`. A resume after `/clear` re-syncs from disk through Initialization above, whether or not the list survived.
+
+---
+
 ## Abort
 
 - **pause** → leave the list untouched; its `in_progress` item records where you stopped, which matches the resume story.

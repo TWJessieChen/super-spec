@@ -187,4 +187,8 @@ Safe to amend: the task-reviewer's verdict is already in; no downstream step ref
 
 ## 5. Loop
 
-If more Tasks remain with `- [ ]`, return to step 1 with the next Task. Otherwise → Phase 5.
+If more Tasks remain with `- [ ]`: when 3 Tasks have completed in this conversation since Phase-4 entry or the last checkpoint, Read `flows/context-checkpoint.md` and execute it (boundary `Task <N> done, Task <M> next`); then return to step 1 with the next Task.
+
+Otherwise → Read `flows/context-checkpoint.md` and execute it (boundary `Phase 4 done, Phase 5 next`), then → Phase 5.
+
+Never checkpoint inside a Task (between step 1 and step 4): the per-Task counters exist only in the conversation.

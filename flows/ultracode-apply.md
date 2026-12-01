@@ -43,7 +43,7 @@
 
 | 回傳 | 處理 |
 |---|---|
-| `{completed: true, results}` | 用 `git log` 與 `tasks.md` 覆核每個 Task 都有實作 commit 且 checkbox 全 `- [x]`（真相源覆核，不只信 results）。同步 todo → 全部 `completed`。→ Phase 5。 |
+| `{completed: true, results}` | 用 `git log` 與 `tasks.md` 覆核每個 Task 都有實作 commit 且 checkbox 全 `- [x]`（真相源覆核，不只信 results）。同步 todo → 全部 `completed`。→ Read `flows/context-checkpoint.md` 並執行（boundary `Phase 4 done, Phase 5 next`）→ Phase 5。Workflow 執行中或暫停時**不得** checkpoint（runId 與指紋只存在對話中）。 |
 | `{paused: 'blocked', taskNumber, reason}` | 等同 04-apply.md 的 Blocked routing：把 reason 逐字呈現，AskUserQuestion 問使用者如何進行（調整 design / 改寫 Task body / skip / 手動介入）。 |
 | `{paused: 'fail_cap', taskNumber, reviewerReport}` | 等同 04-apply.md 的 Failure cap：把 reviewerReport（可能是 reviewer 完整報告，或驗證指令失敗輸出）逐字輸出，用同樣四個選項問使用者（回到設計 / 改寫 Task body / skip / 手動介入）。選「回到設計」→ 結束本 workflow，Read `flows/recover.md`。 |
 | `{paused: 'git_error', stderr}` / `{paused: 'agent_error', detail}` | 逐字呈現，暫停等使用者指示。禁止自行以 git 破壞性命令「修復」。 |
