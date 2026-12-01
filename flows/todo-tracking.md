@@ -101,7 +101,7 @@ When the recover flow or a CHANGES REQUESTED round appends `### Revision N - Tas
 
 ## Context checkpoint
 
-`flows/context-checkpoint.md` stops at a boundary so the user can `/clear` and resume. It does not touch the list: the finished item is already `completed`, the next one `pending`. A resume after `/clear` re-syncs from disk through Initialization above, whether or not the list survived.
+`flows/context-checkpoint.md` stops once, after Phase 3, so the user can `/clear` and resume. It does not touch the list: `Phase 3 · Plan tasks` is already `completed`, `Phase 4 · Apply tasks` `pending`. A resume after `/clear` re-syncs from disk through Initialization above, whether or not the list survived.
 
 ---
 

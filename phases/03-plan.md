@@ -142,4 +142,4 @@ This is the only commit from Phases 2–3 combined. If `proposal.md` or `design.
 
 → **Todo:** mark `Phase 3 · Plan tasks` `completed`.
 
-→ **Context checkpoint:** Read `flows/context-checkpoint.md` and execute it (boundary `Phase 3 done, Phase 4 next`). Then continue to Phase 4 (which rewrites the list into per-Task items — see `flows/todo-tracking.md`).
+→ **Context checkpoint:** Read `flows/context-checkpoint.md` and execute it. Then continue to Phase 4 (which rewrites the list into per-Task items — see `flows/todo-tracking.md`).

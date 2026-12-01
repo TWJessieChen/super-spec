@@ -20,7 +20,7 @@ All artifacts live in `openspec/changes/<name>/`. Defaults: TDD mode is offered,
 - New `<name>` → starts at brainstorm
 - Existing `<name>` → resumes from current state
 - `--ultra` → pre-answers the Phase-2 engine gate with `ultracode` (see "Execution engines" below)
-- `--no-checkpoint` → do not stop at context checkpoints in this invocation (for unattended runs; see "Context checkpoints" below)
+- `--no-checkpoint` → do not stop at the Phase 3 → 4 context checkpoint in this invocation (for unattended runs; see "Context checkpoints" below)
 - `lessons …` → record / import / harvest / push platform lessons (`flows/lessons.md`, see "Platform lessons" below)
 - `maintain-verify` → refresh the project verify skill's feature map (`flows/maintain-verify.md`)
 
@@ -72,7 +72,7 @@ super-spec/
 ├── flows/                        # non-linear paths
 │   ├── pre-flight.md
 │   ├── resume-detection.md
-│   ├── context-checkpoint.md     # stop at a safe boundary so the user can /clear and resume with /super-spec <name>
+│   ├── context-checkpoint.md     # one stop after Phase 3 so the user can /clear and resume with /super-spec <name>
 │   ├── phase4-sweep.md           # Phase-4 entry sweep (superpowers residue purge, both engines)
 │   ├── recover.md                # design revision loop (NEEDS DESIGN UPDATE, or "revisit design" at a round cap)
 │   ├── todo-tracking.md          # visualized progress list
@@ -370,23 +370,22 @@ P2（roadmap #06 propose critic、#09 brainstorm 擴散）沒有實作，只在�
 
 ## Context checkpoints (2026-12)
 
-長時間的 change 會把 orchestrator 的 context 塞滿：Phase 1–3 是對話，native 引擎的 Phase 4 每個 Task 都重讀 `phases/04-apply.md` 並收到審查結果。原本只能自己判斷何時 `/clear`，清錯時間點會丟掉只存在對話裡的狀態。
+Phase 1–3 是和使用者的對話，這些對話會在長時間、無人看管的 Phase 4 開始前就把 orchestrator 的 context 塞滿。原本只能自己判斷何時 `/clear`，清錯時間點會丟掉只存在對話裡的狀態。
 
-`openspec/changes/<name>/` 加上 git 本來就是完整的 handoff，`/super-spec <name>` 的 resume detection 就是 pickup。這次補上的是「在哪裡停下來才安全」：
+`openspec/changes/<name>/` 加上 git 本來就是完整的 handoff，`/super-spec <name>` 的 resume detection 就是 pickup。這次補上的是一個安全的停點：
 
 | 檢查點 | 接續位置 |
 |---|---|
-| Phase 3 的 planning commit 之後 | Phase 4 |
-| Phase 4 全部完成之後（native 與 ultracode 都有） | Phase 5 round 1 |
-| native 引擎每完成 3 個 Task、還有 Task 沒做時 | Phase 4 下一個 Task |
+| Phase 3 的 planning commit 之後（唯一一個） | Phase 4 |
 
-到檢查點時先確認追蹤中的檔案沒有未提交的修改（否則 pre-flight §3 會擋住接續），然後停下來提示 `/clear` 後執行 `/super-spec <name>`，或說「continue」直接繼續。`/clear` 只能由使用者下，skill 不會也無法替你執行。無人看管的長時間執行用 `--no-checkpoint` 跳過；這個旗標只對當次呼叫有效。
+到檢查點時先確認追蹤中的檔案沒有未提交的修改（否則 pre-flight §3 會擋住接續），然後停下來提示 `/clear` 後執行 `/super-spec <name>`，或說「continue」直接繼續。`/clear` 只能由使用者下，skill 不會也無法替你執行。要整段不停就加 `--no-checkpoint`，或在對話裡說這次不要停；兩者都只對當次有效。
 
-`flows/context-checkpoint.md` 也列出**不能**停的時間點：native Task 做到一半（失敗次數等計數器只存在對話中）、ultracode Workflow 執行中或暫停中（runId 與 HEAD 指紋只存在對話中）、Phase 1 HARD-GATE A 之前、Phase 2 的 `proposal.md` 寫好之前、Phase 5 進行中。
+Phase 4 與 Phase 5 不停：這兩段本來就是要全力跑完的部分，而且工作都已經在全新的 subagent（或 Workflow）裡執行。`flows/context-checkpoint.md` 也列出**不能** clear 的時間點：native Task 做到一半、ultracode Workflow 執行中或暫停中、Phase 1 HARD-GATE A 之前、Phase 2 的 `proposal.md` 寫好之前、Phase 5 進行中。
 
 ### 刻意未改
 
 | 項目 | 為什麼不改 |
 |---|---|
 | 把整個 super-spec 包進 subagent 執行 | HARD-GATE A／B／B2／C、失敗上限、abort 都要用 AskUserQuestion 問使用者，subagent 不能問；而且 super-spec 在 Phase 4／5 自己就會派 subagent，subagent 裡不能再派 subagent，會破壞 Context Isolation Rules |
+| Phase 4 → 5、以及 native 每幾個 Task 的檢查點 | 會擋住夜間無人看管的執行：停在那裡等回覆，Phase 5 整晚不會開始。Phase 4／5 的工作都在 subagent 裡，主 context 增長有限 |
 | Phase 5 結束後的檢查點 | Phase 5 之後只剩 archive，而 archive 本來就要使用者明講才執行，使用者自己可以在那裡 `/clear` |
