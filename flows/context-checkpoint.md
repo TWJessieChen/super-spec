@@ -1,8 +1,8 @@
 # Context Checkpoint
 
-**Purpose.** Phases 1–3 are dialogue with the user, and that dialogue fills the orchestrator's context before the long unattended part of the run begins. After the planning commit, everything Phases 4–6 need is on disk (`openspec/changes/<name>/` + git), and `flows/resume-detection.md` rebuilds the position from it. The checkpoint stops there, once, so the user can `/clear` and start Phase 4 in a fresh context with `/super-spec <name>`. This is the workflow's handoff/pickup: the change directory is the handoff file, resume detection is the pickup.
+**Purpose.** Phases 1–3 are dialogue with the user, and that dialogue fills the orchestrator's context before the long unattended part of the run begins. After the planning commit, everything Phases 4–6 need is on disk (`openspec/changes/<name>/` + git), and `flows/resume-detection.md` rebuilds the position from it. The checkpoint asks there, once, whether the user wants to `/clear` and start Phase 4 in a fresh context with `/super-spec <name>`. This is the workflow's handoff/pickup: the change directory is the handoff file, resume detection is the pickup.
 
-The checkpoint never clears anything itself — `/clear` is a user command. It only stops and says that a clear is safe now.
+The checkpoint never clears anything itself — `/clear` is a user command. It only asks, and on request stops and says that a clear is safe now.
 
 **There is exactly one checkpoint.** Phases 4 and 5 run through without stopping: they are the part meant to run unattended, and they already isolate their work in fresh subagents (or a Workflow run).
 
@@ -22,22 +22,25 @@ Do not enter it from anywhere else, and do not tell the user a clear is safe at 
 
 ## Skip conditions
 
-Continue straight to Phase 4, without stopping, when either holds:
+Continue straight to Phase 4, without asking, when either holds:
 
 - The invocation carried `--no-checkpoint`.
 - The user already said in this conversation to skip the checkpoint for this run.
 
 ## Steps
 
-1. **Clean tree check.** Run `git status --porcelain --untracked-files=no`. If it is not empty, do **not** checkpoint: something that should have been committed was not, and pre-flight §3 would refuse the resume. Report the output and continue to Phase 4 in the current context.
+1. **Clean tree check.** Run `git status --porcelain --untracked-files=no`. If it is not empty, do **not** ask: something that should have been committed was not, and pre-flight §3 would refuse the resume. Report the output and continue to Phase 4 in the current context.
 2. **Todo.** Leave the list as Phase 3 left it: `Phase 3 · Plan tasks` is `completed`, `Phase 4 · Apply tasks` is `pending`. On resume, `flows/todo-tracking.md` initialization re-syncs from disk, whether or not the list survived the clear.
-3. **Stop** and output exactly, then end the turn:
+3. **Ask** (AskUserQuestion; the user is present — Phases 1–3 just ended with their approvals):
+   > "Planning is committed. Phase 4 (apply) and Phase 5 (final review) run next without stopping. Start them with a fresh context?"
+   - **Clear first (Recommended)** — "Stop here; you run /clear, then /super-spec <name>. Phase 4 starts in a fresh context."
+   - **Continue here** — "Go straight into Phase 4 in this context."
+
+4. **Clear first** → output exactly, then end the turn (`/clear` is a user command; the workflow cannot run it):
 
    ```
-   Context checkpoint: planning is committed, Phase 4 (apply) and Phase 5 (final review) run next without stopping.
-   All state is in openspec/changes/<name>/ and git.
-   To continue with a fresh context: /clear, then /super-spec <name>
-   To continue in this context: say "continue".
+   Paused at the context checkpoint. All state is in openspec/changes/<name>/ and git.
+   Run /clear, then /super-spec <name> — it resumes at Phase 4.
    ```
 
-4. **On "continue"** → continue to Phase 4.
+   **Continue here** → continue to Phase 4.
