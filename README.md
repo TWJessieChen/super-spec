@@ -386,6 +386,6 @@ Phase 4 與 Phase 5 不停：這兩段本來就是要全力跑完的部分，而
 
 | 項目 | 為什麼不改 |
 |---|---|
-| 把整個 super-spec 包進 subagent 執行 | HARD-GATE A／B／B2／C、失敗上限、abort 都要用 AskUserQuestion 問使用者，subagent 不能問；而且 super-spec 在 Phase 4／5 自己就會派 subagent，subagent 裡不能再派 subagent，會破壞 Context Isolation Rules |
+| 把整個 super-spec 包進 subagent 執行 | HARD-GATE A／B／B2／C、失敗上限、abort 都要用 AskUserQuestion 問使用者，subagent 不能問。另外 super-spec 在 Phase 4／5 自己就會派 subagent；Claude Code 預設允許 subagent 往下再派三層（`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`），所以巢狀本身可行，但整個包進去會多一層調度、把 implementer／reviewer 推到更深的層級，而這一層換不到任何隔離上的好處 |
 | Phase 4 → 5、以及 native 每幾個 Task 的檢查點 | 會擋住夜間無人看管的執行：停在那裡等回覆，Phase 5 整晚不會開始。Phase 4／5 的工作都在 subagent 裡，主 context 增長有限 |
 | Phase 5 結束後的檢查點 | Phase 5 之後只剩 archive，而 archive 本來就要使用者明講才執行，使用者自己可以在那裡 `/clear` |
