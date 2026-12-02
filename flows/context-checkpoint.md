@@ -43,4 +43,6 @@ Continue straight to Phase 4, without asking, when either holds:
    Run /clear, then /super-spec <name> — it resumes at Phase 4.
    ```
 
+   If a `handoff.md` exists at the repo root, add one more line: `handoff.md is older than this checkpoint and does not know about <name>: resume with /super-spec <name>, not /pickup (or rewrite it with /handoff first).` The checkpoint never writes or edits `handoff.md` itself.
+
    **Continue here** → continue to Phase 4.

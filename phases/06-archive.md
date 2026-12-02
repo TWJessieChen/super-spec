@@ -195,4 +195,7 @@ Current branch: <branch>. No merge / push / PR performed (per design).
 The archive commit message is PR-ready — paste it into the PR body when you open one,
 or say "ship" to have the PR opened from it and looked after (flows/ship.md; asks before pushing).
 <if step 1c ran:> Backlog: <k> pre-existing / fix-later items added to openspec/backlog.md.
+<if <repo-root>/handoff.md exists:> handoff.md predates this archive and still describes the change as open: run /handoff before leaving, or a later /pickup resumes from the old state.
 ```
+
+Never write or edit `handoff.md` here; only remind.

@@ -382,6 +382,8 @@ Phase 1–3 是和使用者的對話，這些對話會在長時間、無人看�
 
 Phase 4 與 Phase 5 不停：這兩段本來就是要全力跑完的部分，而且工作都已經在全新的 subagent（或 Workflow）裡執行。`flows/context-checkpoint.md` 也列出**不能** clear 的時間點：native Task 做到一半、ultracode Workflow 執行中或暫停中、Phase 1 HARD-GATE A 之前、Phase 2 的 `proposal.md` 寫好之前、Phase 5 進行中。
 
+**和 `handoff.md` 並用時（2026-12-03）**：repo 根目錄有 `handoff.md` 時，檢查點的「先清空」輸出會多一行，提醒這份交接檔比檢查點舊、不知道這個 change，請用 `/super-spec <name>` 接續，而不是 `/pickup`（或先用 `/handoff` 重寫）。Phase 6 封存結束時也會提醒：`handoff.md` 還把這個 change 當成進行中，離開前要先 `/handoff`。兩處都只提醒，super-spec 不會寫入或修改 `handoff.md`。起因是 `/pickup` 只比對 `HEAD` 與 `git status`，而 openspec 的工作資料夾不進 git，看不出交接檔已經過期。
+
 ### 刻意未改
 
 | 項目 | 為什麼不改 |
