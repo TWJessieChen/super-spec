@@ -87,12 +87,14 @@ BASE=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's@^o
 
 ### 3b. Bump now
 
-1. **Level.** **First release of a project versioned by super-spec** (`started_by_super_spec: true` and `VERSION` does not exist yet) → the version is **`1.0.0`**, no level to pick; ask only **Release v1.0.0** / **No release for this change**. Otherwise suggest from the archived change's spec deltas (`openspec/changes/archive/*-<name>/specs/**/spec.md`):
-   - `## REMOVED Requirements`, or a `## MODIFIED Requirements` entry that breaks existing behavior → **major** (while the major is `0`: **minor**)
-   - `## ADDED Requirements` → **minor**
-   - otherwise (fixes, refactors, docs) → **patch**
-   - `scheme: project` with a non-semver rule (date-based, build-only, …) → compute what `project_rules` says instead.
-   Ask (AskUserQuestion): **<suggested> → v<next>** (show the reason in one line) / **another level** / **No release for this change** (internal or docs-only work → `RELEASE=skipped`, nothing written).
+1. **Level — agreed with the user at Phase 2 HARD-GATE B3**, recorded as `## Release` in the archived `proposal.md`. The owner's rule:
+   - **major** = 大改動 → `x.0.0` (e.g. `1.4.2 → 2.0.0`)
+   - **minor** = 新功能 → `1.x.0` (e.g. `1.0.0 → 1.1.0`)
+   - **patch** = 修正 → `1.0.x` (e.g. `1.0.0 → 1.0.1`)
+   - **none** → `RELEASE=skipped`, nothing written.
+   `scheme: project` with a non-semver rule (date-based, build-only, …) → compute what `project_rules` says for that level.
+   **First release of a project versioned by super-spec** (`started_by_super_spec: true` and `VERSION` does not exist yet) → the version is **`1.0.0`** whatever the level.
+   Re-confirm (AskUserQuestion): **<level> → v<next>（Phase 2 決定）** / **another level** / **No release for this change**. If the delivery drifted from the agreed level — the spec deltas now `REMOVED` a requirement or break a `MODIFIED` one while the level is minor/patch, or `ADDED` one while it is patch — say so in one line above the question. `proposal.md` has no `## Release` (a change started before B3 existed) → ask the full B3 question here instead.
 2. **Write the version** to every `version_sources` entry by its `rule` (a build number goes up by exactly 1). Then `git diff -- <those files>` must show only those fields changed; anything else → revert your edit to that file and halt.
 3. **Write the note** (§4): save it to `openspec/changes/archive/<dated-dir>/release-note.md` with front matter `status: released v<version>` and `bump: <level>`, and insert it into `notes_file` (§5).
 4. **Stage** the version files and `notes_file`: `git add -- <paths>`. Return `RELEASE=v<version> (<level>)` and `RELEASE_PATHS=<the paths>` to Phase 6.
@@ -105,7 +107,7 @@ Write the note (§4) to `openspec/changes/archive/<dated-dir>/release-note.md` w
 ```
 ---
 status: pending
-bump: <suggested level from 3b.1, after the same question>
+bump: <level from 3b.1, after the same re-confirmation>
 change: <name>
 ---
 ```

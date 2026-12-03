@@ -13,6 +13,9 @@
 ## Review Depth: <auto | Quick | Standard | Deep>
 <one-line note: "auto: decided at Phase 5 from the paths the change touches (REVIEW.md sensitive_paths → Deep; docs-only → Quick; else Standard)." / "<Quick|Standard|Deep>: set explicitly by the user.">
 
+## Release: <major | minor | patch | none>
+<one-line reason agreed at HARD-GATE B3, e.g. "minor: adds RTSP reconnect; existing playback unchanged." — major = 大改動 (x.0.0), minor = 新功能 (1.x.0), patch = 修正 (1.0.x), none = 不發版>
+
 ## Engine: <native | ultracode>
 <one-line note: "native: orchestrator per-Task Agent dispatch (the default)." / "ultracode: Phase 4 Task loop runs as a Workflow script (workflows/apply.js); agent models below.">
 

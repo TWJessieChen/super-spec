@@ -1,6 +1,6 @@
 # Phase 2 — Propose
 
-> **Todo:** mark `Phase 2 · Write proposal & spec deltas` `in_progress` (see `flows/todo-tracking.md`). It stays `in_progress` through HARD-GATE B — mode selection is a user gate.
+> **Todo:** mark `Phase 2 · Write proposal & spec deltas` `in_progress` (see `flows/todo-tracking.md`). It stays `in_progress` through HARD-GATE B / B2 / B3 — mode, engine and release level are user gates.
 
 ## HARD-GATE B — Mode Selection
 
@@ -37,6 +37,25 @@ Even when the default is `ultracode` (pre-answered via `--ultra` or Phase 1), st
 
 Record the engine answer; the derived table is written into `proposal.md` below.
 
+## HARD-GATE B3 — Release level (every change; discuss with the user)
+
+The repo owner wants the version level of **every** change discussed with them up front, not decided silently at archive. Skip this gate only when `openspec/release.md` says `scheme: none`.
+
+1. **Suggest** a level from what Phase 1 settled, with a one-line reason:
+   - **major**（大改動）— breaking or sweeping change: removes or changes existing behavior users rely on, incompatible API / data / config, a large rework. e.g. `1.4.2 → 2.0.0`
+   - **minor**（新功能）— a new capability, existing behavior keeps working. e.g. `1.0.0 → 1.1.0`
+   - **patch**（修正）— a fix, or internal work with no new capability. e.g. `1.0.0 → 1.0.1`
+2. Show the current version when it can be read (`openspec/release.md` → its `version_sources`; none yet → "first release will be `1.0.0`"), and what this change would become.
+3. **Ask** (AskUserQuestion; suggested level first, each option with its example):
+   > "這次的變更要壓哪一級版本？ / Which version level is this change?
+   >  - **major** — 大改動（例：1.4.2 → 2.0.0）
+   >  - **minor** — 新功能（例：1.0.0 → 1.1.0）
+   >  - **patch** — 修正（例：1.0.0 → 1.0.1）
+   >  - **none** — 這次不發版（純文件或內部調整）"
+4. If the user disagrees with your suggestion, take their answer — do not argue more than once. When `scheme: project` uses a non-semver rule, still ask, and say in one line how the project's rule maps the level.
+
+Record the answer; it is written into `proposal.md` as `## Release` below. Phase 6 (`flows/release.md` §3b) uses it as the level and only re-confirms.
+
 ## Derive change name
 
 If the user already supplied an explicit `<name>` in the `/super-spec <name>` invocation, use it verbatim — do not re-derive or re-confirm. Otherwise, propose a kebab-case name from the brainstorming conversation (e.g., "add user auth" → `add-user-auth`) and ask the user to confirm or suggest a different name.
@@ -72,7 +91,7 @@ Run: `openspec new change <name>`
 
 Path: `openspec/changes/<name>/proposal.md`
 
-Structure: see `templates/proposal.md`. Fill in `## What` and `## Why` from the brainstorming conversation; set `## Mode` to the choice from HARD-GATE B; set `## Engine` to the choice from HARD-GATE B2. When Engine is `ultracode`, also write the `## Ultracode Agent Models` table (as confirmed/overridden at the gate); when `native`, omit that table entirely.
+Structure: see `templates/proposal.md`. Fill in `## What` and `## Why` from the brainstorming conversation; set `## Mode` to the choice from HARD-GATE B; set `## Engine` to the choice from HARD-GATE B2; set `## Release` to the level from HARD-GATE B3 with its one-line reason (omit the section when the gate was skipped). When Engine is `ultracode`, also write the `## Ultracode Agent Models` table (as confirmed/overridden at the gate); when `native`, omit that table entirely.
 
 Set `## Review Depth` to `auto` unless the user explicitly asked for a depth during brainstorming ("review this deeply", "just a quick check") — then write `Deep` / `Standard` / `Quick`. `auto` is resolved at Phase 5 from the paths the change actually touches; see `phases/05-final-review.md` section 3. Do not add a gate for this.
 

@@ -193,7 +193,7 @@ Ways to enable ultracode: the `--ultra` flag, answering the gate, or asking for 
 | Phase | What happens | Who writes |
 |---|---|---|
 | 1. Brainstorm | Pure dialogue via `superpowers:brainstorming`. No files written. | (none) |
-| 2. Propose | HARD-GATE: TDD (Sonnet) / TDD (Opus) / Simple? Engine? Then `openspec new change`, write `proposal.md` (incl. `## Review Depth`) + `design.md` (incl. `## Verification` commands) + `specs/<capability>/spec.md` deltas. | orchestrator |
+| 2. Propose | HARD-GATE: TDD (Sonnet) / TDD (Opus) / Simple? Engine? Release level (major 大改動 / minor 新功能 / patch 修正 / none — asked every change)? Then `openspec new change`, write `proposal.md` (incl. `## Review Depth`, `## Release`) + `design.md` (incl. `## Verification` commands) + `specs/<capability>/spec.md` deltas. | orchestrator |
 | 3. Plan | Invoke `superpowers:writing-plans`, write `tasks.md` with TDD or Simple sub-steps. One `openspec(<name>): planning` commit covers all planning artifacts. | orchestrator |
 | 4. Apply | Loop per Task: implementer → per-task verification command (machine gate) → task-reviewer (spec compliance + quality, severity-tagged, bug class; round ≥ 2 reviews only the interdiff). Each is a fresh subagent. TDD Tasks leave red-phase evidence as a separate `test(...)` commit. Review rounds are recorded in `tasks.md`. | implementer subagent |
 | 5. Final Review | Full verification command first, then Run (start the app, drive the spec scenarios). Depth (Quick / Standard / Deep) from the touched paths. Round 1: one Opus reviewer (or the ultracode panel) reviews the whole change, walks the spec-delta scenarios, runs `/code-review` and `/security-review` (report-only); Deep adds skeptic verification. Round 2: closure check + revision commits only. Round 3+: HARD-GATE C — no automatic reviewer, the user adjudicates the open list. Writes `review.md` with reviewed HEAD and review stats. | final-reviewer subagent |
@@ -403,7 +403,7 @@ Phase 4 與 Phase 5 不停：這兩段本來就是要全力跑完的部分，而
 |---|---|
 | 壓誰的版本 | 用 super-spec 開發的專案本身，不是 super-spec |
 | 版本規則從哪來 | 第一次封存時先讀專案歷史：版本 tag、版本欄位（Gradle `versionName`／`versionCode`、Unity `bundleVersion`、`pubspec.yaml`、`package.json`、`pyproject.toml`、`Cargo.toml`、Xcode、`VERSION` 等），再用 `git log -S` 看過去怎麼壓的。**有版本就照專案的規則壓**；完全沒有，就從啟用 super-spec 開始壓（第一次發版時新建 `VERSION`，第一版 `1.0.0`）。結果確認後寫進 `openspec/release.md`，之後每次直接讀，不再重新偵測（可以手改） |
-| 升哪一級 | 依 spec delta 建議：`REMOVED` 或不相容的 `MODIFIED` → major（0.x 時為 minor）、`ADDED` → minor、其他 → patch；封存時讓使用者確認，也可以選「這次不發版」 |
+| 升哪一級 | **每次開 super-spec 都要跟使用者討論**：Phase 2 新增 HARD-GATE B3，問這次是 major（大改動，例 2.0.0）、minor（新功能，例 1.1.0）、patch（修正，例 1.0.1）或不發版，寫進 `proposal.md` 的 `## Release`。封存時照這個等級壓版，只再確認一次；實際交付和當初決定的等級對不上時（例如決定 patch 卻新增了需求）會先提醒 |
 | release note | 中英文各一段、同樣的條目，每段最多 4 條，一句話寫給使用者看。新的加在最上方，**舊紀錄一律不改不刪**，用 `git diff --numstat` 檢查刪除行數必須是 0 |
 | tag | 暫時不建 |
 | 平行分支 | 在功能分支封存時，如果 base 分支在分支建立後已經壓過版，或其他分支還有未封存的 change，就**改在 merge 後壓**：封存時只把 release note 草稿存成 `release-note.md`（`status: pending`），merge 進 base 後執行 `/super-spec release` 依序壓版本號；pre-flight 在 base 分支看到待處理的項目會提醒一行 |
