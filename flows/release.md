@@ -64,7 +64,7 @@ Read-only. Exclude build outputs (`build/`, `node_modules/`, `.gradle/`, `Librar
 4. **Existing notes:** `CHANGELOG.md`, `RELEASE_NOTES.md`, `docs/*changelog*`, `docs/*release*`. Note its heading format and order (newest first or last).
 5. **Decide:**
    - Any of 1–4 found → `scheme: project`, `started_by_super_spec: false`. Fill `version_sources`, `commit_rule`, `notes_file` (the existing file, else `RELEASE_NOTES.md`), `notes_heading` (the existing format, else the default) and `project_rules` from what the history shows. Current version = the value in the sources now.
-   - Nothing found → `scheme: semver`, `started_by_super_spec: true`. Version source: a stack field that exists but was never bumped (e.g. a template `versionName "1.0"`) — take its value as the starting point; otherwise create `VERSION` containing `0.0.0`, so the first release is `0.1.0`. `notes_file: RELEASE_NOTES.md`, `commit_rule: in-archive-commit`.
+   - Nothing found → `scheme: semver`, `started_by_super_spec: true`. Version source: a stack field that exists but was never bumped (e.g. a template `versionName "1.0"`) — take its value as the starting point; otherwise the source is `VERSION` at the repo root (`file: VERSION`, `field: whole file`), not created yet — the first release creates it with `1.0.0` (§3b.1). `notes_file: RELEASE_NOTES.md`, `commit_rule: in-archive-commit`.
    - The existing notes file lists newest last → follow the project: record `notes_order: newest-last` and append at the end instead. The never-edit rule is unchanged.
 6. Show the draft config with its evidence lines and ask (AskUserQuestion): **Use this** / **Adjust** (free text, then re-show) / **Do not version this project** (write `scheme: none` — every later archive skips this flow silently).
 
@@ -87,7 +87,7 @@ BASE=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's@^o
 
 ### 3b. Bump now
 
-1. **Level.** Suggest from the archived change's spec deltas (`openspec/changes/archive/*-<name>/specs/**/spec.md`):
+1. **Level.** **First release of a project versioned by super-spec** (`started_by_super_spec: true` and `VERSION` does not exist yet) → the version is **`1.0.0`**, no level to pick; ask only **Release v1.0.0** / **No release for this change**. Otherwise suggest from the archived change's spec deltas (`openspec/changes/archive/*-<name>/specs/**/spec.md`):
    - `## REMOVED Requirements`, or a `## MODIFIED Requirements` entry that breaks existing behavior → **major** (while the major is `0`: **minor**)
    - `## ADDED Requirements` → **minor**
    - otherwise (fixes, refactors, docs) → **patch**

@@ -402,7 +402,7 @@ Phase 4 與 Phase 5 不停：這兩段本來就是要全力跑完的部分，而
 | 項目 | 決定 |
 |---|---|
 | 壓誰的版本 | 用 super-spec 開發的專案本身，不是 super-spec |
-| 版本規則從哪來 | 第一次封存時先讀專案歷史：版本 tag、版本欄位（Gradle `versionName`／`versionCode`、Unity `bundleVersion`、`pubspec.yaml`、`package.json`、`pyproject.toml`、`Cargo.toml`、Xcode、`VERSION` 等），再用 `git log -S` 看過去怎麼壓的。**有版本就照專案的規則壓**；完全沒有，就從啟用 super-spec 開始壓（新建 `VERSION`，第一版 `0.1.0`）。結果確認後寫進 `openspec/release.md`，之後每次直接讀，不再重新偵測（可以手改） |
+| 版本規則從哪來 | 第一次封存時先讀專案歷史：版本 tag、版本欄位（Gradle `versionName`／`versionCode`、Unity `bundleVersion`、`pubspec.yaml`、`package.json`、`pyproject.toml`、`Cargo.toml`、Xcode、`VERSION` 等），再用 `git log -S` 看過去怎麼壓的。**有版本就照專案的規則壓**；完全沒有，就從啟用 super-spec 開始壓（第一次發版時新建 `VERSION`，第一版 `1.0.0`）。結果確認後寫進 `openspec/release.md`，之後每次直接讀，不再重新偵測（可以手改） |
 | 升哪一級 | 依 spec delta 建議：`REMOVED` 或不相容的 `MODIFIED` → major（0.x 時為 minor）、`ADDED` → minor、其他 → patch；封存時讓使用者確認，也可以選「這次不發版」 |
 | release note | 中英文各一段、同樣的條目，每段最多 4 條，一句話寫給使用者看。新的加在最上方，**舊紀錄一律不改不刪**，用 `git diff --numstat` 檢查刪除行數必須是 0 |
 | tag | 暫時不建 |
