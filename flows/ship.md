@@ -17,7 +17,7 @@
 Run these in order. A **halt** stops the flow with the reason; a **warn** is shown at the step-3 gate.
 
 1. **Find the archive commit.** `git log --grep='^Archive: openspec/changes/' --format='%H %s' -n 1` (with `<name>` given: `--grep='^Archive: openspec/changes/<name>$'`). None → halt: `Nothing archived on this branch. Finish /super-spec <name> first.`
-2. **Commits after it.** `git log --oneline <archive_hash>..HEAD`. Subjects starting with `docs(review): enforce recurring classes` are Phase 6 §4b's own commit — fine. Anything else → warn: `<k> commit(s) after the archive were never reviewed: <short hashes>`.
+2. **Commits after it.** `git log --oneline <archive_hash>..HEAD`. Subjects starting with `docs(review): enforce recurring classes` are Phase 6 §4b's own commit, and a release commit made by `flows/release.md` §3d (the project's release subject pattern from `openspec/release.md`) is Phase 6's too — both fine. Anything else → warn: `<k> commit(s) after the archive were never reviewed: <short hashes>`.
 3. **Tracked files clean.** `git status --porcelain --untracked-files=no` non-empty → halt (same message as pre-flight §3). Untracked files → warn with the list: they stay local; this flow does not stage them.
 4. **Branch.** `BRANCH=$(git branch --show-current)`; `BASE=$(git symbolic-ref --short refs/remotes/origin/HEAD | sed 's@^origin/@@')` (fails → ask the user for the base branch). If `BRANCH` = `BASE`, a PR cannot be opened from it → ask (AskUserQuestion):
    - **Create a branch here** → `git switch -c <name>` (the change name; if it exists, `<name>-pr`). Say plainly that the local `BASE` still holds these commits and this flow will not rewind it.

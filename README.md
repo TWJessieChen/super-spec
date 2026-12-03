@@ -85,6 +85,7 @@ super-spec/
 │   ├── lessons.md                # record / import / harvest / push platform lessons (lessons/)
 │   ├── supervisor.md             # optional dispatch supervisor: hooks that check dispatch order, model, agent freshness
 │   ├── ship.md                   # optional, after archive, on request: push + open the PR, hand it to /steward; never merges
+│   ├── release.md                # project version bump + bilingual release note at archive (or at merge: /super-spec release)
 │   └── abort.md
 ├── supervisor/                   # the supervisor's scripts (off unless a project installs the hooks)
 │   ├── supervisor.py             # layer 1: refuses a wrong dispatch, keeps the ledger
@@ -196,7 +197,7 @@ Ways to enable ultracode: the `--ultra` flag, answering the gate, or asking for 
 | 3. Plan | Invoke `superpowers:writing-plans`, write `tasks.md` with TDD or Simple sub-steps. One `openspec(<name>): planning` commit covers all planning artifacts. | orchestrator |
 | 4. Apply | Loop per Task: implementer → per-task verification command (machine gate) → task-reviewer (spec compliance + quality, severity-tagged, bug class; round ≥ 2 reviews only the interdiff). Each is a fresh subagent. TDD Tasks leave red-phase evidence as a separate `test(...)` commit. Review rounds are recorded in `tasks.md`. | implementer subagent |
 | 5. Final Review | Full verification command first, then Run (start the app, drive the spec scenarios). Depth (Quick / Standard / Deep) from the touched paths. Round 1: one Opus reviewer (or the ultracode panel) reviews the whole change, walks the spec-delta scenarios, runs `/code-review` and `/security-review` (report-only); Deep adds skeptic verification. Round 2: closure check + revision commits only. Round 3+: HARD-GATE C — no automatic reviewer, the user adjudicates the open list. Writes `review.md` with reviewed HEAD and review stats. | final-reviewer subagent |
-| 6. Archive | Only on explicit user instruction after `APPROVED`, and only if HEAD is still the reviewed HEAD. Pre-existing items go to `openspec/backlog.md`; `openspec archive` merges spec deltas into `openspec/specs/`; Haiku subagent commits (message includes `Testing:` / `Risk:`). Offers to add recurring finding classes to `REVIEW.md`. STOP — no merge / push / PR (say "ship" afterwards for the optional PR hand-off, `flows/ship.md`). | archive-committer subagent |
+| 6. Archive | Only on explicit user instruction after `APPROVED`, and only if HEAD is still the reviewed HEAD. Pre-existing items go to `openspec/backlog.md`; `openspec archive` merges spec deltas into `openspec/specs/`; the project version is bumped and a bilingual release note prepended (`flows/release.md`; deferred to merge when parallel branches would race); Haiku subagent commits (message includes `Testing:` / `Risk:`). Offers to add recurring finding classes to `REVIEW.md`. STOP — no merge / push / PR (say "ship" afterwards for the optional PR hand-off, `flows/ship.md`). | archive-committer subagent |
 
 ## Recovery paths
 
@@ -391,3 +392,21 @@ Phase 4 與 Phase 5 不停：這兩段本來就是要全力跑完的部分，而
 | 把整個 super-spec 包進 subagent 執行 | HARD-GATE A／B／B2／C、失敗上限、abort 都要用 AskUserQuestion 問使用者，subagent 不能問；而且 super-spec 在 Phase 4／5 自己就會派 subagent，subagent 裡不能再派 subagent，會破壞 Context Isolation Rules |
 | Phase 4 → 5、以及 native 每幾個 Task 的檢查點 | 會擋住夜間無人看管的執行：停在那裡等回覆，Phase 5 整晚不會開始。Phase 4／5 的工作都在 subagent 裡，主 context 增長有限 |
 | Phase 5 結束後的檢查點 | Phase 5 之後只剩 archive，而 archive 本來就要使用者明講才執行，使用者自己可以在那裡 `/clear` |
+
+## Release versioning (2026-12)
+
+每跑完一次 super-spec（Phase 6 封存時）壓**專案**的版本號，並在 release note 最上方加一筆新紀錄。流程在 `flows/release.md`，由 Phase 6 新增的 §2b 呼叫。
+
+以下是與 repo 擁有者討論後的決定，要改之前先討論：
+
+| 項目 | 決定 |
+|---|---|
+| 壓誰的版本 | 用 super-spec 開發的專案本身，不是 super-spec |
+| 版本規則從哪來 | 第一次封存時先讀專案歷史：版本 tag、版本欄位（Gradle `versionName`／`versionCode`、Unity `bundleVersion`、`pubspec.yaml`、`package.json`、`pyproject.toml`、`Cargo.toml`、Xcode、`VERSION` 等），再用 `git log -S` 看過去怎麼壓的。**有版本就照專案的規則壓**；完全沒有，就從啟用 super-spec 開始壓（新建 `VERSION`，第一版 `0.1.0`）。結果確認後寫進 `openspec/release.md`，之後每次直接讀，不再重新偵測（可以手改） |
+| 升哪一級 | 依 spec delta 建議：`REMOVED` 或不相容的 `MODIFIED` → major（0.x 時為 minor）、`ADDED` → minor、其他 → patch；封存時讓使用者確認，也可以選「這次不發版」 |
+| release note | 中英文各一段、同樣的條目，每段最多 4 條，一句話寫給使用者看。新的加在最上方，**舊紀錄一律不改不刪**，用 `git diff --numstat` 檢查刪除行數必須是 0 |
+| tag | 暫時不建 |
+| 平行分支 | 在功能分支封存時，如果 base 分支在分支建立後已經壓過版，或其他分支還有未封存的 change，就**改在 merge 後壓**：封存時只把 release note 草稿存成 `release-note.md`（`status: pending`），merge 進 base 後執行 `/super-spec release` 依序壓版本號；pre-flight 在 base 分支看到待處理的項目會提醒一行 |
+| commit | 預設跟封存一起進同一個 archive commit（訊息多一行 `Release:`）；專案歷史若是另開 release commit，就照專案的格式另開 |
+
+連帶修改：`prompts/archive-committer.md` 允許 commit `{RELEASE_PATHS}` 列出的版本檔與 release note（其他 `openspec/` 以外的路徑仍然拒絕）；`release` 不能當 change 名稱。

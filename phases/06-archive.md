@@ -46,7 +46,7 @@ Step 4 squashes **all** implementation commits into this one commit, so the mess
 - From `review.md`: the `**Verification:**` and `**Run:**` lines (seed `Testing:`), the `**Review depth:**` line (seeds `Risk:`), and whether `## Accepted open issues` exists.
 - From `design.md` `## Verification`: the Full command, if the review line says none ran.
 
-### 1b. Build the message (HARD CAP: 18 lines total, including blanks; 19 when the `Unreviewed:` line is present)
+### 1b. Build the message (HARD CAP: 18 lines total, including blanks; +1 for each of the `Unreviewed:` and `Release:` lines when present)
 
 #### Title — derive from the delivered commits, do NOT hardcode
 
@@ -79,7 +79,7 @@ Archive: openspec/changes/<name>
 Mode: <TDD (Sonnet)|TDD (Opus)|Simple> · Tasks: <N> · Commits: <M> · Review: APPROVED (round <R>)
 ```
 
-Add `Unreviewed: <hashes>` directly after `Risk:` only when step 0 chose "Archive anyway". Revert needs no line of its own: the whole change is this one commit, so `git revert <hash>` undoes it.
+Add `Unreviewed: <hashes>` directly after `Risk:` only when step 0 chose "Archive anyway". Step 2b adds `Release: …` directly after `Archive:`. Revert needs no line of its own: the whole change is this one commit, so `git revert <hash>` undoes it.
 
 Body rules: condense from the commit subjects+bodies read in 1a (group by area, **not** 1:1 to commits). Bullets: 3 ideal (max 4), ≤ 80 chars each, lead with a verb. Note any intentionally-skipped tasks in one extra line if relevant. If the message exceeds the cap, tighten the What/Why/bullets — never drop the `Testing:`, `Risk:`, `Archive:` or `Mode: ...` lines.
 
@@ -110,12 +110,26 @@ openspec archive <name>
 
 This moves `openspec/changes/<name>/` into `openspec/changes/archive/` and merges the change's spec deltas into `openspec/specs/` (the living spec). The uncommitted `review.md` from Phase 5 gets moved along and is absorbed by step 3's `git add openspec/`.
 
+## 2b. Version & release note
+
+**Read `flows/release.md` and execute §1–§3** (§1–§2 detect the project's versioning the first time; §3 bumps now, or defers to merge when parallel branches would race for the same version). It returns `RELEASE`, and `RELEASE_PATHS` / `RELEASE_COMMIT` when they apply.
+
+Then add one line to `{COMMIT_MESSAGE}` directly after the `Archive:` line, unless `RELEASE=skipped`:
+
+```
+Release: v<version> (<level>) · notes: <notes_file>      ← bumped now
+Release: deferred to merge — run /super-spec release on <BASE> after merging      ← deferred
+```
+
+`RELEASE_COMMIT=pending` (the project commits releases separately) → write `Release: v<version> (<level>) · separate commit` and run `flows/release.md` §3d after step 4.
+
 ## 3. Dispatch the archive-committer subagent
 
 Use the **Agent** tool. Read `prompts/archive-committer.md` and substitute:
 - `{CHANGE_NAME}`: `<name>`
 - `{COMMIT_MESSAGE}`: the multi-line message from step 1b (pass verbatim, preserve newlines)
 - `{PREAMBLE_PATH}`: the absolute path of this skill's `prompts/_isolation-preamble.md`
+- `{RELEASE_PATHS}`: `RELEASE_PATHS` from step 2b (version files and the notes file, already staged), or `(none)`
 
 **Model:** `haiku`
 
@@ -155,9 +169,13 @@ Subagent job:
 
 On any git failure, report stderr verbatim and halt — no `restore`/`reset --hard`/hook-bypass recovery.
 
+(The soft reset keeps step 2b's staged version files and release note, so they land in the squashed commit.)
+
 Before dispatching, substitute in the subagent prompt:
 - Every `<name>` → the actual change name (same name used in steps 2 and 3).
 - `{COMMIT_MESSAGE}` → the exact multi-line message from step 1b.
+
+**After step 4:** if step 2b returned `RELEASE_COMMIT=pending`, run `flows/release.md` §3d now.
 
 ## 4b. Recurring findings → project rules (asks; never automatic)
 
@@ -194,6 +212,8 @@ Commit: <hash>
 Current branch: <branch>. No merge / push / PR performed (per design).
 The archive commit message is PR-ready — paste it into the PR body when you open one,
 or say "ship" to have the PR opened from it and looked after (flows/ship.md; asks before pushing).
+<if step 2b bumped:> Release: v<version> (<level>), notes prepended to <notes_file>.
+<if step 2b deferred:> Release: deferred — after merging into <BASE>, run /super-spec release there.
 <if step 1c ran:> Backlog: <k> pre-existing / fix-later items added to openspec/backlog.md.
 <if <repo-root>/handoff.md exists:> handoff.md predates this archive and still describes the change as open: run /handoff before leaving, or a later /pickup resumes from the old state.
 ```

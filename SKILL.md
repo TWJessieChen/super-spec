@@ -30,10 +30,11 @@ User runs `/super-spec [--ultra] [--no-checkpoint] [<name | short description>]`
 - **`--ultra` flag** (optional, position-independent): pre-answers Phase 2's HARD-GATE B2 with the `ultracode` engine — the gate still shows the agent-model table for confirmation; it is never silently skipped. Strip the flag before interpreting the remaining argument as `<name | description>`.
 - **`--no-checkpoint` flag** (optional, position-independent): this invocation skips the Phase 3 → 4 context-checkpoint question (`flows/context-checkpoint.md`) — for unattended runs. Per invocation only; a later resume that reaches the end of Phase 3 without it asks again. Strip it like `--ultra`.
 
-0. **Sub-commands** (they run outside any change, so steps 1–3 below do not apply; `lessons`, `maintain-verify` and `ship` are therefore not usable as change names):
+0. **Sub-commands** (they run outside any change, so steps 1–3 below do not apply; `lessons`, `maintain-verify`, `ship` and `release` are therefore not usable as change names):
    - `/super-spec maintain-verify` → Read `flows/maintain-verify.md` and execute it.
    - `/super-spec lessons [record | import | harvest | push]` → Read `flows/lessons.md` and execute it.
    - `/super-spec ship [<name>]` → Read `flows/ship.md` and execute it.
+   - `/super-spec release` → Read `flows/release.md` and execute §6 (bump the project version for changes whose release was deferred to merge).
 1. **Read `flows/pre-flight.md` and execute it.** Halt on any failure.
 2. Then determine the **entry phase** based on argument:
    - **No argument** → ask: "What change do you want to work on? Describe what to build or fix." (entry phase = Phase 1 once they answer)
@@ -77,6 +78,7 @@ Enter only when the trigger fires; Read the file and execute it.
 | Phase 6 §4b or the escape flow decides where a recurring class gets fixed | Read `flows/enforcement-ladder.md` (called from those two files). |
 | User says "maintain verify" / "audit the verify skill", or `/super-spec maintain-verify` | Read `flows/maintain-verify.md` (runs outside any change; skip the entry-phase steps). |
 | After an archive, user says "ship" / "open a PR" / "steward the PR" / "ship status", or `/super-spec ship [<name>]` | Read `flows/ship.md` (optional; pushes and opens a PR only after HARD-GATE D, then hands the PR to `/steward`; never merges; runs outside any change — skip the entry-phase steps). |
+| Phase 6 §2b (every archive), or user says "release" / "bump the version" / runs `/super-spec release` after merging a branch whose release was deferred | Read `flows/release.md` (archive time: §1–§3; merge time: §6, runs outside any change — skip the entry-phase steps). Uses the project's own versioning; bilingual notes, newest on top, old entries never edited; no tags. |
 | User says "lessons …" / "record this as a platform lesson" / "import lessons", or `/super-spec lessons <record\|import\|harvest\|push>` | Read `flows/lessons.md` (runs outside any change; skip the entry-phase steps). |
 
 ## Template index

@@ -118,6 +118,10 @@ Only when this invocation starts a **new** change:
 
 Never halt on this check, and never install without the user choosing **Install now** in this session. On a company computer, say once that its security policy decides whether such a tool may be installed.
 
+## 10. Pending releases (soft)
+
+If the current branch is the base branch (`git symbolic-ref --short refs/remotes/origin/HEAD`, without `origin/`) and `git grep -l '^status: pending' -- 'openspec/changes/archive/*/release-note.md'` finds anything, say in one line: `<k> merged change(s) still wait for a version bump — run /super-spec release.` Do not run it; continue.
+
 ## Branch policy
 
 Do **NOT** check the current branch. Do **NOT** create a new branch. All commits go on the current branch.
